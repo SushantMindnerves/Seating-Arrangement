@@ -1,0 +1,264 @@
+﻿@model List<SeatingArrangement.Models.SeatArrangementDetail>
+
+<style>
+    table.table td {
+        width: 7%; /* Approximate width for 14 columns */
+        padding: 1px; /* Reduce padding */
+    }
+
+    .seating-grid {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr); /* Adjust number of columns as needed */
+        gap: 36px;
+        justify-items: center;
+        margin-top: 20px;
+    }
+
+    .seat {
+        /* width: 60px;*/
+        width: 100px;
+        height: 60px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-radius: 5px;
+        font-weight: bold;
+        color: white;
+        position: relative;
+    }
+
+        .seat.available {
+            background-color: #e0e0e0;
+        }
+
+        .seat.occupied {
+            background-color: green;
+        }
+
+    .employee-info {
+        position: absolute;
+        top: 47px;
+        text-align: center;
+        font-size: 10px;
+        background: black;
+        color: white;
+        padding: 2px 5px;
+        border-radius: 3px;
+    }
+
+    .seat-number {
+        font-size: 16px;
+        color: white;
+    }
+
+    .employee-id {
+        font-size: 10px;
+    }
+
+    .employee-name {
+        font-size: 10px;
+    }
+
+    .ws-seat {
+        background-color: black;
+    }
+
+    .lc-seat {
+        background-color: red;
+    }
+
+    .mc-seat {
+        background-color: blue;
+    }
+
+    .meeting-room {
+        background-color: maroon;
+    }
+
+    h2 {
+        color: #4A90E2;
+        margin-bottom: 30px;
+    }
+
+    .seating-grid {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 36px;
+        justify-items: center;
+        margin-top: 20px;
+    }
+
+    .form-group {
+        display: inline-flex;
+        align-items: center;
+    }
+
+    h2 {
+        color: #4A90E2;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .file-upload {
+        display: inline-flex;
+        gap: 10px;
+    }
+
+
+    .seat .tooltip {
+        visibility: hidden;
+        width: 120px;
+        background-color: #555;
+        color: #fff;
+        text-align: center;
+        padding: 5px;
+        border-radius: 6px;
+        position: absolute;
+        z-index: 1;
+        /* bottom: 125%;*/
+        top: 100%;
+        left: 50%;
+        margin-left: -60px;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+
+    .seat:hover .tooltip {
+        visibility: visible;
+        opacity: 1;
+    }
+</style>
+@*<div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                @using (Html.BeginForm("Upload", "Seating", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                {
+                    <div class="input-group">
+                        <input type="file" id="seatingfile" name="file" class="form-control" />
+                        <div class="input-group-append">
+                            <button type="submit" class="btn btn-primary" onclick="uploadFile()">Upload Excel</button>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="d-flex justify-content-end" style="width: 100%; padding: 5px;">
+                <button type="submit" id="downloadExcel" class="btn btn-primary" style="height:max-content;margin-right:15px;">Download Excel</button>
+            </div>
+        </div>
+    </div>*@
+<div class="col-sm-4">
+    <div class="form-group">
+        @using (Html.BeginForm("Upload", "Seating", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            <div class="input-group">
+                <input type="file" id="seatingfile" name="file" class="form-control" />
+                <div class="input-group-append">
+                    <button type="submit" class="btn btn-primary" onclick="uploadFile()">Upload Excel</button>
+                </div>
+                <div class="input-group-append">
+                    <button type="button" id="downloadReportBtn" class="btn btn-primary" style="border-color: rgba(21,142,163,1); background: rgba(21,142,163,1) !important; color: white;margin-left:10px;">Download Excel</button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<script>
+
+  $(document).ready(function () {
+    // Get the message and status from TempData
+    var message = '@TempData["UploadMessage"]';
+    var status = '@TempData["UploadStatus"]';
+
+    if (message) {
+        // Check the status to show success or error notification
+        if (status === "success") {
+            toastr.success(message);  // Display success message
+        } else if (status === "error") {
+            toastr.error(message);    // Display error message
+        }
+    }
+  });
+
+function displayFileName() {
+    var input = document.getElementById('custom-multiplefileupload');
+    var output = document.getElementById('selected-file');
+    output.innerText = 'File Name: ' + input.files[0].name;
+}
+function uploadFile() {
+    var fileInput = document.getElementById('seatingfile');
+    var file = fileInput.files[0];
+
+    if (file) {
+        if (isValidExcelFile(file.name)) {
+            var formData = new FormData();
+            formData.append('file', file);
+
+            var xhr = new XMLHttpRequest();
+
+            xhr.open('POST', '@Url.Action("UploadExcel","Admin")', true);
+
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200) {
+                        // The upload was successful
+                        var response = JSON.parse(xhr.responseText);
+                        var successMessage = '<span style="color: green;font-size: 20px;">' + response.message + '</span>';
+                        document.getElementById('result').innerHTML = successMessage;
+                        //document.getElementById('result').innerHTML = 'File uploaded successfully. Server response: ' + response.message;
+
+                    } else {
+                        // There was an error
+                        document.getElementById('result').innerHTML = 'Error uploading file. Status code: ' + xhr.status;
+                    }
+                }
+            };
+
+            xhr.send(formData);
+        } else {
+            // Invalid file type
+            document.getElementById('result').innerHTML = 'Please select a valid Excel file.';
+        }
+    } else {
+        // No file selected
+        document.getElementById('result').innerHTML = 'Please select a file.';
+    }
+}
+
+// Function to check if the file has a valid Excel extension
+function isValidExcelFile(filename) {
+    var validExtensions = ['.xls', '.xlsx'];
+    var extension = filename.substring(filename.lastIndexOf('.')).toLowerCase();
+    return validExtensions.includes(extension);
+}
+</script>
+<script>
+        document.getElementById('downloadReportBtn').addEventListener('click', function () {
+            var link = document.createElement('a');
+            link.href = '@Url.Action("DownloadReport", "Report")';
+            document.body.appendChild(link);
+            link.click();
+
+           
+            document.body.removeChild(link);
+        });
+</script>
+@functions {
+    public string GetSeatClass(string type)
+    {
+        switch (type.ToLower())
+        {
+            case "lc":
+                return "lc-seat";
+            case "ws":
+                return "ws-seat";
+            case "mc":
+                return "mc-seat";
+            case "meeting room":
+                return "meeting-room";
+            default:
+                return "";
+        }
+    }
+}

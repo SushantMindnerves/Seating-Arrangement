@@ -1,0 +1,398 @@
+﻿@using SeatingArrangement.Models
+@model ReportViewModel
+@{
+    ViewBag.Title = "BuildingReport";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Building Report by Type</title>
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid black;
+            text-align: center;
+            padding: 5px;
+        }
+
+      /*  th {
+            background-color: teal;
+            background-image: linear-gradient(to right bottom, #007194, #007194, #007194, #008b96, #0aa391);
+        }*/
+
+        .bold {
+            font-weight: bold;
+        }
+
+        .table td, .table th {
+            padding: .5rem;
+            vertical-align: top;
+            border-top: 1px solid #dee2e6;
+        }
+
+        label {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .download-btn {
+            color: #006cd5;
+            font-size: 20px;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 13px !important;
+        }
+    </style>
+
+</head>
+
+<body>   
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <label>Building Area</label>
+            <button type="button" id="downloadType" title="Download Report" class="download-btn">
+                <i class="fas fa-file-excel"></i>
+            </button>
+        </div>
+        <div class="row card-body" id="row1">
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th rowspan="3">Type</th>
+                            <th rowspan="3">Floor</th>
+                            <th colspan="12">Available Seat</th>
+                            <th colspan="12">Occupied Seat</th>
+                            <th colspan="12">Vacant Seat</th>
+                        </tr>
+                        <tr>
+                            @foreach (var building in new[] { "Tree", "Sky", "Aqua", "Sun", "GLD", "Sea" })
+                            {
+                                <th colspan="2">@building</th>
+                            }
+                            @foreach (var building in new[] { "Tree", "Sky", "Aqua", "Sun", "GLD", "Sea" })
+                            {
+                                <th colspan="2">@building</th>
+                            }
+                            @foreach (var building in new[] { "Tree", "Sky", "Aqua", "Sun", "GLD", "Sea" })
+                            {
+                                <th colspan="2">@building</th>
+                            }
+                        </tr>
+                        <tr>
+                            @for (int i = 0; i < 18; i++)
+                            {
+                                <th>Left</th>
+                                <th>Right</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var types = new[] { "LC", "MC", "BR", "MR", "Cubical", "WS", "Room visitor", "CC TV Room", "Communication Room", "Utility" };
+                            int floorsPerType = 5; // Floors: -1, 0, 1, 2, 3
+                            int columnsCount = 36;
+                        }
+
+                        @foreach (var type in types)
+                        {
+                            for (int floor = -1; floor < 4; floor++)
+                            {
+                                <tr>
+                                    @if (floor == -1)
+                                    {
+                                        // Render 'type' cell only on the first row of each type
+                                        <td rowspan="@floorsPerType"><strong>@type</strong></td>
+                                    }
+
+                                    <td>@floor</td>
+                                    @for (int i = 0; i < columnsCount; i++)
+                                    {
+                                        <td>0</td>
+                                        <!-- Replace with actual seat count -->
+                                    }
+
+                                </tr>
+                            }
+                        }
+
+                        <tr class="bold">
+                            <td colspan="2">Grand Total</td>
+                            @for (int i = 0; i < 36; i++)
+                            {
+                                <td>0</td>
+                                <!-- Replace with grand totals -->
+                            }
+                        </tr>
+
+
+                        <tr class="bold">
+
+                            <td colspan="2"></td>
+                            <td id="AvailableSeat" colspan="12">Total Available Seat:</td>
+                            <td id="OccupiedSeat" colspan="12">Total Occupied Seat:</td>
+                            <td id="VacantSeat" colspan="12">Total Vacant Seat:</td>
+
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        const seatCounts = JSON.parse(@Html.Raw(Json.Encode(Model.SeatCountsStr)));
+        const seatCountsOccupied = JSON.parse(@Html.Raw(Json.Encode(Model.SeatCountsOccupiedStr)));
+        const seatCountsVacant = JSON.parse(@Html.Raw(Json.Encode(Model.SeatCountsVacantStr)));
+
+        $('#downloadType').click(function () {
+
+            // Fetch values from form fields or other sources
+
+            // Construct the download URL with query parameters
+            var downloadUrl = '@Url.Action("DownloadReportByType", "Home")';
+
+            // Create a temporary link element to initiate the download
+            var link = document.createElement('a');
+            link.href = downloadUrl;
+            link.target = '_blank'; // Open in a new tab
+            link.click();
+
+        });
+
+        let grandTotal = new Array(36).fill(0); // Initialize for 36 columns
+        let totalAvailableSeat = 0;
+        let totalOccupiedSeat = 0;
+        let totalVacantSeat = 0;
+
+        function updateCell(rowIndex, columnIndex, seatCount) {
+
+            const cell = $(`table tbody tr:nth-child(${rowIndex}) td:nth-child(${columnIndex})`);
+            const currentValue = parseInt(cell.text()) || 0;
+            const newValue = currentValue + seatCount;
+            cell.text(newValue);
+
+            // Hide cell if the value is 0
+            if (newValue === 0) {
+                cell.hide(); // This will hide the cell
+            } else {
+                cell.show(); // Ensure the cell is visible if it's greater than 0
+                cell.css("font-weight", "bold"); // Bold the cell if value is greater than 0
+            }
+
+            // Update grand total
+            const grandTotalIndex = columnIndex - 2; // Adjust this based on your table structure
+            if (grandTotalIndex >= 0 && grandTotalIndex < grandTotal.length) {
+                grandTotal[grandTotalIndex] += seatCount;
+            }
+        }
+
+        seatCounts.forEach(row => {
+            const columnIndex = getColumnIndex(row.BuildingName, row.Wing, row.SeatType, "Total");
+            const rowIndex = getRowIndex(row.SeatType, row.FloorName);
+            const seatCount = row.Count;
+            totalAvailableSeat += seatCount;
+            updateCell(rowIndex, columnIndex, seatCount);
+        });
+
+        seatCountsOccupied.forEach(row => {
+            const columnIndex = getColumnIndex(row.BuildingName, row.Wing, row.SeatType, "Occupied");
+            const rowIndex = getRowIndex(row.SeatType, row.FloorName);
+            const seatCount = row.Count;
+            totalOccupiedSeat += seatCount;
+            updateCell(rowIndex, columnIndex, seatCount);
+        });
+
+        seatCountsVacant.forEach(row => {
+            const columnIndex = getColumnIndex(row.BuildingName, row.Wing, row.SeatType, "Vacant");
+            const rowIndex = getRowIndex(row.SeatType, row.FloorName);
+            const seatCount = row.Count;
+            totalVacantSeat += seatCount;
+            updateCell(rowIndex, columnIndex, seatCount);
+        });
+
+        // Update Grand Total Row
+        $("table tbody tr.bold td:nth-child(n+2)").each(function (index) {
+            if (index < grandTotal.length) {
+                $(this).text(grandTotal[index]);
+            }
+        });
+
+        // Calculate totals for Available Seat (columns 3-14), Occupied Seat (columns 15-26), Vacant Seat (columns 27-38)
+        totalAvailableSeat = grandTotal.slice(0, 12).reduce((acc, val) => acc + val, 0);
+        totalOccupiedSeat = grandTotal.slice(12, 24).reduce((acc, val) => acc + val, 0);
+        totalVacantSeat = grandTotal.slice(24, 36).reduce((acc, val) => acc + val, 0);
+
+        // Update the footer row
+        $("#AvailableSeat").text(`Total Available Seat: ${totalAvailableSeat}`);
+        $("#OccupiedSeat").text(`Total Occupied Seat: ${totalOccupiedSeat}`);
+        $("#VacantSeat").text(`Total Vacant Seat: ${totalVacantSeat}`);
+    });
+
+// Helper function to get column index based on building, wing, and category
+    function getColumnIndex(buildingName, wingName, seatType, columnFor) {
+        let baseColumn = 0;
+
+        if (columnFor === "Total") {
+            switch (buildingName) {
+                case "Tree":
+                    baseColumn = 2;
+                    break;
+                case "Sky":
+                    baseColumn = 4;
+                    break;
+                case "Aqua":
+                    baseColumn = 6;
+                    break;
+                case "Sun":
+                    baseColumn = 8;
+                    break;
+                case "GLD":
+                    baseColumn = 10;
+                    break;
+                case "Sea":
+                    baseColumn = 12;
+                    break;
+                default:
+                    return 0;
+            }
+        } else if (columnFor === "Occupied") {
+            switch (buildingName) {
+                case "Tree":
+                    baseColumn = 14;
+                    break;
+                case "Sky":
+                    baseColumn = 16;
+                    break;
+                case "Aqua":
+                    baseColumn = 18;
+                    break;
+                case "Sun":
+                    baseColumn = 20;
+                    break;
+                case "GLD":
+                    baseColumn = 22;
+                    break;
+                case "Sea":
+                    baseColumn = 24;
+                    break;
+                default:
+                    return 0;
+            }
+        } else {
+            switch (buildingName) {
+                case "Tree":
+                    baseColumn = 26;
+                    break;
+                case "Sky":
+                    baseColumn = 28;
+                    break;
+                case "Aqua":
+                    baseColumn = 30;
+                    break;
+                case "Sun":
+                    baseColumn = 32;
+                    break;
+                case "GLD":
+                    baseColumn = 34;
+                    break;
+                case "Sea":
+                    baseColumn = 36;
+                    break;
+                default:
+                    return 0;
+            }
+        }
+
+        let wingOffset = 0;
+        switch (wingName) {
+            case "Left":
+                wingOffset = 0;
+                break;
+            case "Right":
+                wingOffset = 1;
+                break;
+            default:
+                wingOffset = 0;
+                break;
+        }
+
+        return baseColumn + wingOffset;
+    }
+
+// Helper function to get row index based on seat type and floor
+    function getRowIndex(seatType, floorName) {
+        var baseRow;
+        switch (seatType) {
+            case "LC":
+                baseRow = 1;
+                break;
+            case "MC":
+                baseRow = 6;
+                break;
+            case "BR":
+                baseRow = 11;
+                break;
+            case "MR":
+                baseRow = 16;
+                break;
+            case "Cubical":
+                baseRow = 21;
+                break;
+            case "WS":
+                baseRow = 26;
+                break;
+            case "Room visitor":
+                baseRow = 31;
+                break;
+            case "CC TV Room":
+                baseRow = 36;
+                break;
+            case "Communication Room":
+                baseRow = 41;
+                break;
+            case "Utility":
+                baseRow = 46;
+                break;
+            default:
+                return 0;
+        }
+
+        var baseColumn = 0;
+        switch (parseInt(floorName)) {
+            case -1:
+                baseColumn = 0;
+                break;
+            case 0:
+                baseColumn = 1;
+                break;
+            case 1:
+                baseColumn = 2;
+                break;
+            case 2:
+                baseColumn = 3;
+                break;
+            case 3:
+                baseColumn = 4;
+                break;
+        }// Default 0 for invalid floorName
+
+        return baseRow + parseInt(baseColumn);
+    }
+
+
+</script>

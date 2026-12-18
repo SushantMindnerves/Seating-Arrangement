@@ -1,0 +1,963 @@
+@model SeatingArrangement.Models.SeatArrangementDetail
+
+<style>
+    table.table td {
+        width: 4%;
+        padding: 1px;
+    }
+
+    .seating-grid {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 20px;
+        justify-items: center;
+        margin-top: 20px;
+    }
+
+    table {
+        width: 100%;
+    }
+
+    #reportTbl_wrapper {
+        width: 100%;
+        margin-right: 15px;
+    }
+
+    td {
+        border: 1px solid #ddd;
+        vertical-align: middle;
+    }
+
+    h2 {
+        color: #4A90E2;
+        margin-bottom: 30px;
+    }
+
+    /*.form-group {
+        display: inline-flex;
+        align-items: center;
+    }*/
+
+    h2 {
+        color: #4A90E2;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .form-group {
+        margin: 10px 5px;
+    }
+
+        .form-group label {
+            font-weight: 700;
+            font-size: 12px;
+            margin-bottom: 5px;
+            display: inline-block;
+            color: #000;
+        }
+
+    .grayed-out {
+        background-color: #e0e0e0;
+        color: #000;
+        border-color: #aaa;
+        border: 1px solid #d4d4d4;
+        border-radius: 5px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .legend-dv {
+        display: flex;
+        align-items: center;
+        margin: 5px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .legend-icon {
+        width: 10px;
+        height: 10px;
+        margin-right: 5px;
+    }
+
+    .btn-edit {
+        color: #4CAF50;
+    }
+
+    .btn-remove {
+        color: #F44336;
+    }
+
+    #editSeatModal .modal-content {
+        background-color: #f8f9fa;
+        border-radius: 5px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    #editSeatModal .modal-header {
+        background-color: #04768a;
+        color: #fff;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    #editSeatModal .close {
+        color: #fff;
+        opacity: 0.7;
+    }
+
+        #editSeatModal .close:hover {
+            opacity: 1;
+        }
+
+    #editSeatModal .form-control {
+        border: 1px solid #ced4da;
+        color: #495057;
+    }
+
+    #editSeatModal .modal-footer .btn-secondary {
+        background-color: #6c757d;
+        border-color: #6c757d;
+    }
+
+    #editSeatModal .modal-footer .btn-primary {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+    /* The overlay that covers the entire screen */
+    .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent black */
+        z-index: 1040; /* Just below the modal */
+        display: none; /* Hidden by default */
+    }
+
+    /* Optional: You can add styles to make the modal's content more prominent */
+    .modal-content {
+        z-index: 1000 !important; /* Ensure the modal appears above the overlay */
+    }
+
+    .ui-autocomplete {
+        z-index: 1051 !important; /* Bootstrap modal z-index is 1050 */
+        position: absolute; /* Ensure it stays above other elements */
+    }
+
+    .MandatoryAsterick {
+        color: red;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+</style>
+<div style="margin-top:10px;">
+    <div class="card">
+        <div class="card-body" style="padding:0px 10px;">
+            <div class="row grayed-out" style="margin: 7px 0px;">
+
+                <div class="row" style=" margin:0px; width: 100%;">
+
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label for="buildingDropdown" class="label-spacing">Building</label>
+                            @Html.DropDownList("BuildingName", (SelectList)ViewBag.SeatingMasterlist, "Select Building",
+                            new { @class = "form-control custom-dropdown", id = "buildingDropdown", @onchange = "filterChairsBybuilding()" })
+                        </div>
+                    </div>
+
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label for="floor-dropdown" class="label-spacing">Floor</label>
+                            @Html.DropDownList("Floor", (SelectList)ViewBag.FloorList, "Select Floor",
+                                new { @class = "form-control custom-dropdown", id = "floor-dropdown", @onchange = "filterChairsBybuilding()" })
+                        </div>
+                    </div>
+
+                    <div class="col-sm-3">
+                        <div class="form-group ">
+                            <label for="floor-dropdown" class="label-spacing">Wing</label>
+                            @Html.DropDownList("Wing", (SelectList)ViewBag.WingList, "Select Wing",
+                                new { @class = "form-control custom-dropdown", id = "wing-dropdown", @onchange = "filterChairsBybuilding()" })
+                        </div>
+                    </div>
+
+                 
+
+                    <div class="col-sm-3">
+                        <div class="form-group ">
+                            <label for="floor-dropdown" class="label-spacing">BU</label>
+                            @if (ViewBag.BUList != null)
+                            {
+                                @Html.DropDownList("businessUnitSelect", (List<SelectListItem>)ViewBag.BUList, "Select BU", new { @class = "form-control custom-dropdown", id = "businessUnitSelect", @onchange = "filterChairsBybuilding()" })
+                            }
+                            else
+                            {
+                                @Html.DropDownList("businessUnitSelect", new List<SelectListItem>(), "Select BU", new { @class = "form-control custom-dropdown", id = "businessUnitSelect" })
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div id="overlay" class="overlay"></div>
+    <div class="card-body" style="padding:0px 10px;">
+        <div class="row" style="margin: 7px 10px;width:100%;">
+            <table id="reportTbl" class="display">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Emp Code</th>
+                        <th>Name</th>
+                        <th>Building</th>
+                        <th>Floor</th>
+                        <th>Wing</th>
+                        <th>BU</th>
+                        <th>Seating Allocation</th>
+                        <th>Type</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteSeatModal" tabindex="-1" role="dialog" aria-labelledby="deleteSeatModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteSeatModalLabel">Confirm Deletion</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this seat assignment?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" onclick="deleteConfirmed()">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="editSeatModal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="editSeatModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editSeatModalLabel">Edit Seat</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                @using (Html.BeginForm("UpdateSeat", "Seat", FormMethod.Post, new { id = "editSeatForm" }))
+                {
+                    <div class="row" style="margin:10px 10px;">
+                        <div class="col-sm-6" style="display:none;">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.Id)
+                                @Html.TextBoxFor(m => m.Id, new { @class = "form-control", autocomplete = "off", placeholder = "Enter ID", id = "seatId", @readOnly = "true" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="label-spacing">Search Employee</label>
+                                @Html.TextBoxFor(m => m.SearchEmp, new { @class = "form-control", autocomplete = "off", placeholder = "Search by Name or Email or Domain Id", id = "SearchEmp" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="label-spacing">Employee Name</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.EmployeeName, new { @class = "form-control", autocomplete = "off", placeholder = "Enter Employee Name", id = "editEmployeeName" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="label-spacing">Employee Code</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.EmpDomailId, new { @class = "form-control", autocomplete = "off", placeholder = "Enter Domain ID", id = "editEmployeeDomainId" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="label-spacing">Department</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.Department, new { @class = "form-control", autocomplete = "off", placeholder = "Enter Department", id = "Department" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="label-spacing">Department1</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.Department1, new { @class = "form-control", autocomplete = "off", placeholder = "Enter Department1", id = "Department1" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="label-spacing">Grade</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.Grade, new { @class = "form-control", autocomplete = "off", placeholder = "Enter Grade", id = "Grade" })
+                            </div>
+                        </div>
+
+
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="label-spacing">Designation</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.EmpSubGrpText, new { @class = "form-control", autocomplete = "off", placeholder = "Enter Emp SubGrp Text", id = "EmpSubGrpText" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="label-spacing">Employee Type</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.DropDownList("EmpType", ViewBag.EmpType as List<SelectListItem> ?? new List<SelectListItem>(),
+                                "Select Employee Type", new { @class = "form-control custom-dropdown", id = "EmpType" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label for="businessUnitSelect" class="label-spacing">BU</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @if (ViewBag.BUList != null)
+                                {
+                                    @Html.DropDownList("businessUnitSelect", (List<SelectListItem>)ViewBag.BUList, "Select BU",
+                                        new { @class = "form-control custom-dropdown", id = "businessUnitSelectEdit" })
+                                }
+                                else
+                                {
+                                    @Html.DropDownList("businessUnitSelect", new List<SelectListItem>(), "Select BU",
+                                        new { @class = "form-control custom-dropdown", id = "businessUnitSelectEdit" })
+                                }
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label for="verticalName" class="label-spacing">Vertical</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @if (ViewBag.VerticalList != null)
+                                {
+                                    @Html.DropDownList("verticalName", (SelectList)ViewBag.VerticalList, "Select Vertical",
+                                        new { @class = "form-control custom-dropdown", id = "verticalName" })
+                                }
+                                else
+                                {
+                                    @Html.DropDownList("verticalName", new SelectList(new List<SelectListItem>()), "Select Vertical",
+                                        new { @class = "form-control custom-dropdown", id = "verticalName" })
+                                }
+                            </div>
+                        </div>
+
+
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="label-spacing">Cost Center</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.CostCenter, new { @class = "form-control", autocomplete = "off", placeholder = "Enter Cost Center", id = "CostCenter" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="label-spacing">Cost Center Description</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.CCDescription, new { @class = "form-control", autocomplete = "off", placeholder = "Enter CC Description", id = "CCDescription" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="label-spacing">SFT</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.SFT, new { @class = "form-control", autocomplete = "off", placeholder = "Enter SFT", id = "SFT" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="label-spacing">SFT With CA</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.SFTWithCA, new { @class = "form-control", autocomplete = "off", placeholder = "SFT With CA", id = "SFTWithCA" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="label-spacing">SFT Cost</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.SFTCostAllo, new { @class = "form-control", autocomplete = "off", placeholder = "Enter SFT Cost Allo", id = "SFTCostAllo" })
+                            </div>
+                        </div>
+
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="label-spacing">Building Name</label>
+                                @Html.DropDownList("BuildingName", (SelectList)ViewBag.SeatingMasterlist, "Select Building",
+                                    new { @class = "form-control", id = "editBuilding", disabled = "disabled" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="label-spacing">Floor Name</label>
+                                @Html.DropDownList("FloorName", (SelectList)ViewBag.FloorList, "Select Floor",
+                                    new { @class = "form-control", id = "editFloor", disabled = "disabled" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="label-spacing">Wing</label>
+                                @Html.DropDownList("Wing", (SelectList)ViewBag.WingList, "Select Wing",
+                                    new { @class = "form-control", id = "editWing", disabled = "disabled" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="label-spacing">Allocated Number</label>
+                                @Html.TextBoxFor(m => m.AllocatedNumberWS, new { @class = "form-control", autocomplete = "off", placeholder = "Enter Seating Allocation", id = "AllocatedNumberWS" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="label-spacing">Type</label>
+                                @Html.DropDownListFor(m => m.Type, (SelectList)ViewBag.TypeList, "Select Type",
+                                    new { @class = "form-control", id = "Type" })
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" id="saveChangesBtn" class="btn btn-primary">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="vacantModal" tabindex="-1" aria-labelledby="vacantModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="vacantModalLabel">Mark Seat as Vacant</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to mark this seat as vacant?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-warning" id="confirmVacantButton" onclick="confirmVacant()">Mark as Vacant</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+
+    $(document).ready(function () {
+        $('#reportTbl').DataTable({
+            paging: true,
+            searching: true,
+            pageLength: 10,
+            ordering: false, // Disable sorting on all columns
+            lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "All"]],
+            columnDefs: [
+                { width: "5%", targets: 0 },
+                { width: "10%", targets: 1 },
+                { width: "20%", targets: 2 },
+                { width: "10%", targets: 3 },  // Floor column
+                { width: "10%", targets: 4 },  // Wing column
+                { width: "10%", targets: 5 },  // Seating Allocation column
+                { width: "10%", targets: 6 },   // Type column
+                { width: "8%", targets: 7 },   // Type column
+                { width: "8%", targets: 8 },   // Type column
+                { width: "20%", targets: 9 },   // Type column
+            ],
+            autoWidth: false
+        });
+
+        filterChairsBybuilding();
+
+        $('#downloadExcel').click(function () {
+            var building = $('#buildingDropdown').val();
+            var floor = $('#floor-dropdown').val();
+            var wing = $('#wing-dropdown').val();
+            var BuisnessUnit = $('#businessUnitSelect').val();
+
+            var downloadUrl = '@Url.Action("DownloadActivityReport", "Report")' +
+                '?buildingName=' + encodeURIComponent(building) +
+                '&floorName=' + encodeURIComponent(floor) +
+                '&BuisnessUnit=' + encodeURIComponent(BuisnessUnit);
+
+            var link = document.createElement('a');
+            link.href = downloadUrl;
+            link.target = '_blank';
+            link.click();
+
+        });
+    });
+    function filterChairsBybuilding() {
+        var building = $('#buildingDropdown').val();
+        var floor = $('#floor-dropdown').val();
+        var wing = $('#wing-dropdown').val();
+        var BuisnessUnit = $('#businessUnitSelect').val();
+        $.ajax({
+            url: '@Url.Action("GetFilteredSeats", "Admin")',
+            type: 'GET',
+            data: {
+                buildingName: building,
+                floorName: floor,
+                Wing: wing,
+                BuisnessUnit: BuisnessUnit
+            },
+            success: function (data) {
+                console.log("Data received: ", data);
+                BindWingData(data, $('#reportTbl tbody'));
+            },
+            error: function (xhr, status, error) {
+                console.log("Error fetching filtered seats: ", error);
+                console.log("Status: ", status);
+                console.log("Response: ", xhr.responseText);
+            }
+        });
+    }
+
+    toastr.options = {
+        "positionClass": "toast-top-right",
+        "timeOut": "3000",
+        "showDuration": "300",
+        "hideDuration": "1000",
+        "closeButton": true,
+    };
+
+    // Validation function
+    function validateForm() {
+        let isValid = true;
+
+        // Check Employee Name
+        if (!$('#editEmployeeName').val().trim()) {
+            toastr.warning("Please enter Employee Name");
+            isValid = false;
+        }
+
+        // Check Employee Domain ID
+        if (!$('#editEmployeeDomainId').val().trim()) {
+            toastr.warning("Please enter Domain ID");
+            isValid = false;
+        }
+
+
+        // Check Employee Name
+        if (!$('#Grade').val().trim()) {
+            toastr.warning("Please enter Employee Grade");
+            isValid = false;
+        }
+
+        // Check Employee Name
+        if (!$('#EmpSubGrpText').val().trim()) {
+            toastr.warning("Please enter Designation");
+            isValid = false;
+        }
+
+        // Check Employee Name
+        if (!$('#Department').val().trim()) {
+            toastr.warning("Please enter Department");
+            isValid = false;
+        }
+
+        // Check Employee Name
+        if (!$('#CostCenter').val().trim()) {
+            toastr.warning("Please enter Cost Center");
+            isValid = false;
+        }
+        // Check Employee Name
+        if (!$('#CCDescription').val().trim()) {
+            toastr.warning("Please enter CC Description");
+            isValid = false;
+        }
+        // Check Employee Name
+        if (!$('#SFT').val().trim()) {
+            toastr.warning("Please enter SFT");
+            isValid = false;
+        }
+        // Check Employee Name
+        if (!$('#SFTWithCA').val().trim()) {
+            toastr.warning("Please enter SFT With CA");
+            isValid = false;
+        }
+        // Check Employee Name
+        if (!$('#SFTCostAllo').val().trim()) {
+            toastr.warning("Please enter SFT Cost Allo");
+            isValid = false;
+        }
+        // Check Employee Name
+        if (!$('#EmpType').val().trim()) {
+            toastr.warning("Please enter Employee Type");
+            isValid = false;
+        }
+
+        // Check Building
+        //if (!$('#editBuilding').val()) {
+        //    toastr.warning("Please select a Building");
+        //    isValid = false;
+        //}
+
+        //// Check Floor
+        //if (!$('#editFloor').val()) {
+        //    toastr.warning("Please select a Floor");
+        //    isValid = false;
+        //}
+
+        //// Check Wing
+        //if (!$('#editWing').val()) {
+        //    toastr.warning("Please select a Wing");
+        //    isValid = false;
+        //}
+
+        // Check Business Unit
+        if (!$('#businessUnitSelectEdit').val()) {
+            toastr.warning("Please select a Business Unit");
+            isValid = false;
+        }
+
+        // Check Business Unit
+        if (!$('#verticalName').val()) {
+            toastr.warning("Please select a Vertical");
+            isValid = false;
+        }
+
+        // Check Seating Allocation
+        if (!$('#AllocatedNumberWS').val().trim()) {
+            toastr.warning("Please enter Seating Allocation");
+            isValid = false;
+        }
+
+        // Check Type
+        if (!$('#Type').val().trim()) {
+            toastr.warning("Please enter Type");
+            isValid = false;
+        }
+
+        return isValid;
+    }
+
+
+var seatToDeleteId = null;
+
+function deleteSeat(Id) {
+    seatToDeleteId = Id;
+    $('#deleteSeatModal').modal('show');
+}
+
+function deleteConfirmed() {
+    if (seatToDeleteId === null) {
+        alert('No seat ID selected for deletion.');
+        return;
+    }
+
+    $.ajax({
+        url: '@Url.Action("DeleteSeat","Admin")',
+        type: 'POST',
+        data: {
+            Id: seatToDeleteId
+        },
+        success: function (response) {
+            
+            if (response.success) {
+                alert(response.message);
+                $('#deleteSeatModal').modal('hide');
+                $('#reportTbl').DataTable().row('[data-seat-id="' + seatToDeleteId + '"]').remove().draw();
+            } else {
+                
+                alert(response.message || 'Failed to delete the seat.');
+            }
+        },
+        error: function () {
+            alert('Error occurred while deleting the seat.');
+        }
+    });
+}
+    function BindWingData(WingSeats, WingTable) {
+        WingTable.empty();
+        for (var i = 0; i < WingSeats.length; i++) {
+            var data = WingSeats[i];
+            var row = '<tr>';
+            row += '<td>' + data.Id + '</td>';
+            row += '<td>' + data.EmpDomailId + '</td>';
+            row += '<td>' + data.EmployeeName + '</td>';
+            row += '<td>' + data.BuildingName + '</td>';
+            row += '<td>' + data.FloorName + '</td>';
+            row += '<td>' + data.Wing + '</td>';
+            row += '<td>' + data.BusinessUnit + '</td>';
+            row += '<td>' + data.AllocatedNumberWS + '</td>';
+            row += '<td>' + data.Type + '</td>';
+            row += '<td style="text-align: center;">' +
+                '<button class="btn btn-sm btn-action" onclick="editSeat(' + data.Id + ')" title="Edit">' +
+                '<i class="fa fa-pencil"></i></button> ' +
+                //'<button class="btn btn-sm btn-remove" onclick="deleteSeat(' + data.Id + ')" title="Delete">' +
+                //'<i class="fa fa-trash"></i></button> ' +
+                '<button class="btn btn-sm btn-action" onclick="showVacantModal(' + data.Id + ')" title="Mark As Vacant">' +
+                '<i class="fa fa-user-slash"></i></button>' +  // Use 'fa-chair' or another icon
+                '</td>';
+            row += '</tr>';
+            WingTable.append(row);
+        }
+
+        $('#reportTbl').DataTable().clear().rows.add(WingTable.children()).draw();
+    }
+    $(document).ready(function () {
+        $('#buildingDropdown, #floor-dropdown, #businessUnitSelect, #wing-dropdown').on('change', function () {
+            filterChairsBybuilding();
+        });
+    });
+
+let currentSeatId = null;
+
+    function showVacantModal(Id) {
+        currentSeatId = Id;
+        $('#vacantModal').modal('show');
+    }
+function confirmVacant() {
+    if (!currentSeatId) return;
+
+    const vacantSeatData = {
+        Id: currentSeatId,
+    };
+    $.ajax({
+        type: 'POST',
+        url: '@Url.Action("MarkAsVacant", "Admin")',
+        data: JSON.stringify(vacantSeatData),
+        contentType: 'application/json; charset=utf-8',
+        dataType: 'json',
+
+        success: function (response) {
+            if (response.success) {
+                $('#vacantModal').modal('hide');
+
+                // Update UI with 'Vacant' status
+                $('#EmployeeName' + currentSeatId).text('Vacant');
+                $('#EmpDomailId' + currentSeatId).text('Vacant');
+                $('#BusinessUnit' + currentSeatId).text('Vacant');
+
+                toastr.success(response.message);
+                filterChairsBybuilding();
+
+                currentSeatId = null;
+            } else {
+                toastr.warning(response.message);
+            }
+        },
+        error: function (xhr, status, error) {
+            console.error("Error marking seat as vacant:", xhr, status, error);
+            toastr.error('An error occurred while updating seat status.');
+        }
+    });
+}
+    function editSeat(Id) {
+
+        $('#editBuilding').prop("disabled", true);
+        $('#editFloor').prop("disabled", true);
+        $('#editWing').prop("disabled", true);
+        $('#editSeatingAllocation').prop("disabled", true);
+        $('#editType').prop("disabled", true);
+        $('#businessUnitSelectEdit').prop("disabled", false);
+
+        $.ajax({
+            url: '@Url.Action("GetSeatDetailsByID", "Admin")',  // Action to get the seat details
+            type: 'GET',
+            data: { Id: Id },
+            success: function (data) {
+                // Populate the modal with the seat details
+                $('#SearchEmp').val('');
+                $('#seatId').val(data.Id);
+                $('#editEmployeeName').val(data.EmployeeName);
+                $('#editEmployeeDomainId').val(data.EmpDomailId);
+                $('#editBuilding').val(data.BuildingName);
+                $('#editFloor').val(data.FloorName);
+                $('#editWing').val(data.Wing);
+                $('#businessUnitSelectEdit').val(data.BusinessUnit);
+                $('#AllocatedNumberWS').val(data.AllocatedNumberWS);
+                $('#Type').val(data.Type);
+                $('#Grade').val(data.Grade);
+                $('#EmpSubGrpText').val(data.EmpSubGrpText);
+                $('#CostCenter').val(data.CostCenter);
+                $('#CCDescription').val(data.CCDescription);
+                $('#SFT').val(data.SFT);
+                $('#SFTWithCA').val(data.SFTWithCA);
+                $('#SFTCostAllo').val(data.SFTCostAllo);
+                $('#verticalName').val(data.VerticalName);
+                $('#EmpType').val(data.EmpType);
+                $('#Department').val(data.Department);
+                $('#Department1').val(data.Department1);
+
+                $('#editSeatModal').on('show.bs.modal', function () {
+                    $('#overlay').fadeIn();
+                    $(this).find('.modal-dialog').css('max-width', '60%');
+                });
+
+                $('#editSeatModal').on('hidden.bs.modal', function () {
+                    $('#overlay').fadeOut();
+                });
+
+                $('#editSeatModal').modal('show');
+            },
+            error: function (xhr, status, error) {
+                console.error("Error fetching seat details:", error);
+            }
+        });
+
+    }
+
+    $('#editSeatModal').on('click', '.close', function () {
+    $('#editSeatModal').modal('hide');
+});
+
+    $(document).ready(function () {
+
+        $('#saveChangesBtn').on('click', function () {
+            if (validateForm()) {
+
+                if (!$('#Department1').val()) {
+                    $('#Department1').val(" ");
+                }
+
+                var editSeatForm = {
+                    Id: $('#seatId').val(),
+                    EmployeeName: $('#editEmployeeName').val(),
+                    EmpDomailId: $('#editEmployeeDomainId').val(),
+                    Grade: $('#Grade').val(),
+                    EmpSubGrpText: $('#EmpSubGrpText').val(),
+                    EmpType: $('#EmpType').val(),
+                    BusinessUnit: $('#businessUnitSelectEdit').val(),
+                    VerticalName: $('#verticalName').val(),
+                    CostCenter: $('#CostCenter').val(),
+                    CCDescription: $('#CCDescription').val(),
+                    SFT: $('#SFT').val(),
+                    SFTWithCA: $('#SFTWithCA').val(),
+                    SFTCostAllo: $('#SFTCostAllo').val(),
+                    Department: $('#Department').val(),
+                    Department1: $('#Department1').val(),
+                    AllocatedNumberWS: $('#AllocatedNumberWS').val(),
+                    Type: $('#Type').val()
+                };
+
+                console.log("Form Data:", editSeatForm);
+
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("Updateseat", "Admin")',
+                    data: JSON.stringify(editSeatForm),
+                    contentType: 'application/json; charset=utf-8',
+                    dataType: 'json',
+
+                    success: function (response) {
+                        if (response.success) {
+                            $('#editSeatModal').modal('hide');
+                            toastr.success(response.message);
+
+                            filterChairsBybuilding();
+
+                        } else {
+                            toastr.warning(response.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Error updating seat details:", xhr, status, error);
+                        toastr.error('An error occurred while saving data.');
+                    }
+                });
+            }
+        });
+
+
+
+        $("#SearchEmp").autocomplete({
+            minLength: 3,
+            source: function (request, response) {
+                $("#autocomplete-loading-indicator").show(); // Show loading indicator
+
+                $.ajax({
+                    url: '@Url.Action("GetReportingManagerDetails", "Admin")',
+                    type: "POST",
+                    dataType: "json",
+                    data: {
+                        EmployeeName: request.term.toLowerCase().replace(/(^\w{1})|(\s{1}\w{1})/g, match => match.toUpperCase())
+                    },
+                    success: function (data) {
+                        $("#autocomplete-loading-indicator").hide(); // Hide loading indicator
+                       
+                        if (data) {
+                            if (data.IsSuccess) {
+                                const obj = JSON.parse(data.sData);
+                                response($.map(obj, function (item) {
+                                    return { label: item.EmpName, value: item.DomainId, EmpCode: item.EmpCode, Designation: item.Designation, EmpGrade: item.EmpGrade, CostCenterCode: item.CostCenterCode, Department: item.DeptName };
+                                }));
+                            }
+                        }
+                    },
+                    error: function () {
+                        
+                        $("#autocomplete-loading-indicator").hide(); // Hide loading indicator on error
+                        console.log('Error fetching autocomplete data');
+                    }
+                });
+            },
+            open: function () {
+                
+                $(this).removeClass("ui-corner-all").addClass("ui-corner-top");
+            },
+            close: function () {
+                $(this).removeClass("ui-corner-top").addClass("ui-corner-all");
+            },
+            select: function (event, ui) {
+                $(this).val(ui.item.label + " (" + ui.item.value + ")");
+               
+                $("#editEmployeeName").val(ui.item.label);
+                $("#editEmployeeDomainId").val(ui.item.EmpCode);
+                $("#Grade").val(ui.item.EmpGrade);
+                $("#EmpSubGrpText").val(ui.item.Designation);
+                $("#CostCenter").val(ui.item.CostCenterCode);
+                $("#Department").val(ui.item.Department);
+                $("#EmpType").val("Suzlon");
+
+                return false;
+            },
+        });
+
+
+
+
+    });
+
+</script>
+

@@ -1,0 +1,96 @@
+﻿
+@{
+    ViewBag.Title = "NotAllocated";
+}
+<style>
+
+    table {
+        width: 100%;
+    }
+
+    #reportTbl_wrapper {
+        width: 100%;
+        margin-right: 15px;
+    }
+
+    td {
+        border: 1px solid #ddd;
+        vertical-align: middle;
+    }
+
+    #reportTbl_wrapper {
+        width: 100%;
+        margin-right: 20px;
+        margin-left: -5px;
+    }
+</style>
+<div class="card">
+    <div id="overlay" class="overlay"></div>
+    <div class="" style="padding:0px 10px;">
+        <div class="row" style="margin: 7px 10px;width:100%;">
+            <table id="reportTbl" class="display" style="margin: 7px 10px;width:100%;">
+                <thead>
+                    <tr>
+                        
+                        <th>Emp Code</th>
+                        <th>Name</th>                       
+                        <th>Designation</th>                       
+                        <th>Grade</th>                       
+                        <th>Business Unit</th>
+                        <th>Department</th>
+                        <th>CoreDepartment</th>
+                        <th>SubDepartment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (ViewBag.NotAllocated != null)
+                    {
+                        foreach (var item in ViewBag.NotAllocated)
+                        {
+
+                            <tr>
+                                <td>@item.EmpDomailId</td>
+                                <td>@item.EmployeeName</td>
+                                <td>@item.EmpSubGrpText</td>
+                                <td>@item.Grade</td>
+                                <td>@item.BusinessUnit</td>
+                                <td>@item.Department</td>
+                                <td>@item.CoreDepartment</td>
+                                <td>@item.SubDepartment</td>
+                            </tr>
+                         
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    $(document).ready(function () {
+        $('#reportTbl').DataTable({
+            paging: true,
+            searching: true,
+            pageLength: 10,
+            ordering: false, // Disable sorting on all columns
+            lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "All"]],
+            columnDefs: [
+                { width: "5%", targets: 0 },
+                { width: "15%", targets: 1 },
+                { width: "15%", targets: 2 },
+                { width: "5%", targets: 3 },  // Floor column
+                { width: "15%", targets: 4 },  // Wing column
+                { width: "15%", targets: 5 },  // Seating Allocation column
+                { width: "15%", targets: 6 },   // Type column
+                { width: "15%", targets: 7 },   // Type column
+                  // Type column
+            ],
+            autoWidth: false
+        });
+    });
+
+</script>
+
+

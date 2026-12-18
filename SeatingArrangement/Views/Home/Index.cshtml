@@ -1,0 +1,1269 @@
+﻿@{
+    ViewBag.Title = "SOEWSMS";
+}
+@using SeatingArrangement.Models
+@{
+    UserInfo _userInfo = (UserInfo)HttpContext.Current.Session["__UserInfo"];
+}
+
+
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        /* Basic styling for the table */
+        table {
+            width: 90%;
+            border-collapse: collapse;
+            margin: 5px auto;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+        }
+
+        /* Styling for table headers */
+        th {
+            background-color: #006cd5;
+            color: white;
+            padding: 5px;
+            text-align: center;
+        }
+
+        /* Styling for table data cells */
+        td {
+            border: 1px solid #ddd;
+            padding: 5px;
+            text-align: center;
+        }
+
+        /* Alternating row colors */
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        /* Hover effect */
+        tr:hover {
+            background-color: #ddd;
+        }
+
+        #ChartSky, #ChartTree, #ChartAqua {
+            width: 200px; /* Set width */
+            height: 200px; /* Set height */
+        }
+
+        label {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+
+
+        .download-btn {
+            color: #006cd5;
+            font-size: 20px;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 13px !important;
+        }
+    </style>
+</head>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<div class="loader" id="loader"></div>
+
+<div class="card">
+    <div class="card-header">
+        <label>Charts based on Types</label>
+    </div>
+    <div class="row card-body" id="row1" style="margin-top:10px;">
+
+        @*<div class="col-md-4" style="text-align:center;">
+                <div class="card">
+                    <label>Sky</label>
+                    <canvas id="ChartSky" width="200" height="200"></canvas>
+                </div>
+            </div>*@
+        <div class="col-md-4" style="text-align:center;">
+            <div class="card">
+                <div class="card-header">
+                    <label>Sky</label>
+                </div>
+                <div class="card-body">
+                    <canvas id="ChartSky" width="200" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4" style="text-align:center;">
+            <div class="card">
+                <div class="card-header">
+                    <label>Tree</label>
+                </div>
+                <div class="card-body">
+                    <canvas id="ChartTree" width="200" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4" style="text-align:center;">
+            <div class="card">
+                <div class="card-header">
+                    <label>Aqua</label>
+                </div>
+                <div class="card-body">
+                    <canvas id="ChartAqua" width="200" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<br />
+
+
+<div class="card">
+    <div class="row card-body">
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <label>Building Area</label>
+                    <button type="button" id="downloadArea" title="Download Report" class="download-btn">
+                        <i class="fas fa-file-excel"></i>
+                    </button>
+                </div>
+                <div>
+                    <table id="tblArea">
+                        <thead>
+                            <tr>
+                                <th>Sr. No</th>
+                                <th>Building</th>
+                                <th>Floor</th>
+                                <th>Wing</th>
+                                <th>Carpet</th>
+                                <th>Saleable</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.Area != null)
+                            {
+                                int i = 1;
+
+                                foreach (var item in ViewBag.Area)
+                                {
+
+                                    <tr>
+                                        <td>@i</td>
+                                        <td>@item.Building</td>
+                                        <td>@item.Floor</td>
+                                        <td>@item.Wing</td>
+                                        <td>@item.Carpet</td>
+                                        <td>@item.Saleable</td>
+                                    </tr>
+                                    i++;
+                                }
+
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+
+        </div>
+
+
+        <div class="col-md-6">
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <label> Based on Type</label>
+
+                    <button type="button" title="Download Report" class="download-btn" id="downloadType" style="padding: 0px 5px;">
+                        <i class="fas fa-file-excel"></i>
+                    </button>
+                </div>
+                <div class="">
+                    <table id="tblDataType">
+                        <thead>
+                            <tr>
+                                <th>Sr. No</th>
+                                <th>Building</th>
+                                <th>LC</th>
+                                <th>MC</th>
+                                <th>BR</th>
+                                <th>MR</th>
+                                <th>Cubical</th>
+                                <th>WS</th>
+                                <th>Room visitor</th>
+                                <th>Communication Room</th>
+                                <th>CC TV Room</th>
+                                <th>Utility</th>
+                                <th>Total</th> <!-- New Column -->
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.ByType != null)
+                            {
+                                int i = 1;
+                                int totalItems = ViewBag.ByType.Count;
+
+                                // Initialize column totals
+                                int totalLC = 0, totalMC = 0, totalBR = 0, totalMR = 0, totalCubical = 0, totalWS = 0, totalVisiorRooms = 0,
+                                    totalCommunicationRoom = 0, totalCCTVRoom = 0, totalUtility = 0;
+
+                                foreach (var item in ViewBag.ByType)
+                                {
+                                    // Calculate row total
+                                    int rowTotal = item.LC + item.MC + item.BR + item.MR + item.Cubical + item.WS + item.Room_visitor + item.Communication_Room + item.CC_TV_Room + item.Utility;
+
+                                    // Add to column totals
+                                    totalLC += item.LC;
+                                    totalMC += item.MC;
+                                    totalBR += item.BR;
+                                    totalMR += item.MR;
+                                    totalCubical += item.Cubical;
+                                    totalWS += item.WS;
+                                    totalVisiorRooms += item.Room_visitor;
+                                    totalCommunicationRoom += item.Communication_Room;
+                                    totalCCTVRoom += item.CC_TV_Room;
+                                    totalUtility += item.Utility;
+
+                                    <tr>
+                                        <td>@i</td>
+                                        <td>@item.BuildingName</td>
+                                        <td>@item.LC</td>
+                                        <td>@item.MC</td>
+                                        <td>@item.BR</td>
+                                        <td>@item.MR</td>
+                                        <td>@item.Cubical</td>
+                                        <td>@item.WS</td>
+                                        <td>@item.Room_visitor</td>
+                                        <td>@item.Communication_Room</td>
+                                        <td>@item.CC_TV_Room</td>
+                                        <td>@item.Utility</td>
+                                        <td style="font-weight: bold;">@rowTotal</td> <!-- Row Total -->
+                                    </tr>
+                                    i++;
+                                }
+
+                                // Calculate grand total
+                                int grandTotal = totalLC + totalMC + totalBR + totalMR + totalCubical + totalWS + totalVisiorRooms + totalCommunicationRoom + totalCCTVRoom + totalUtility;
+
+                                // Render the total row
+                                <tr style="font-weight: bold;">
+                                    <td colspan="2">Total</td>
+                                    <td>@totalLC</td>
+                                    <td>@totalMC</td>
+                                    <td>@totalBR</td>
+                                    <td>@totalMR</td>
+                                    <td>@totalCubical</td>
+                                    <td>@totalWS</td>
+                                    <td>@totalVisiorRooms</td>
+                                    <td>@totalCommunicationRoom</td>
+                                    <td>@totalCCTVRoom</td>
+                                    <td>@totalUtility</td>
+                                    <td>@grandTotal</td> <!-- Grand Total -->
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+    <div class="row card-body">
+
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <label> Based on BU</label>
+
+                    <button type="button" title="Download Report" class="download-btn" id="downloadBU" style="padding: 0px 5px;">
+                        <i class="fas fa-file-excel"></i>
+                    </button>
+                </div>
+                <div class="" style="overflow-x: auto;margin-left:10px;margin-right:10px;">
+                    <div class="row" style=" margin:0px;">
+
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label for="buildingDropdown" class="label-spacing">Building</label>
+                                @Html.DropDownList("BuildingName", (SelectList)ViewBag.SeatingMasterlist, "Select",
+                                new { @class = "form-control custom-dropdown", id = "buildingDropdown", @onchange = "onChangeFilter()" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label for="floor-dropdown" class="label-spacing">Floor</label>
+                                @Html.DropDownList("Floor", (SelectList)ViewBag.FloorList, "Select",
+                                    new { @class = "form-control custom-dropdown", id = "floor-dropdown", @onchange = "onChangeFilter()" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-2">
+                            <div class="form-group ">
+                                <label for="floor-dropdown" class="label-spacing">Wing</label>
+                                @Html.DropDownList("Wing", (SelectList)ViewBag.WingList, "Select",
+                                    new { @class = "form-control custom-dropdown", id = "wing-dropdown", @onchange = "onChangeFilter()" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-2">
+                            <div class="form-group ">
+                                <label for="floor-dropdown" class="label-spacing">BU</label>
+                                @if (ViewBag.BUList != null)
+                                {
+                                    @Html.DropDownList("businessUnitSelect", (List<SelectListItem>)ViewBag.BUList, "Select BU", new { @class = "form-control custom-dropdown", id = "businessUnitSelect", @onchange = "onChangeFilter()" })
+                                }
+                                else
+                                {
+                                    @Html.DropDownList("businessUnitSelect", new List<SelectListItem>(), "Select BU", new { @class = "form-control custom-dropdown", id = "businessUnitSelect" })
+                                }
+                            </div>
+                        </div>
+
+                        <div class="col-sm-2">
+                            <div class="form-group ">
+                                <label for="floor-dropdown" class="label-spacing">Department</label>
+                                @if (ViewBag.BUList != null)
+                                {
+                                    @Html.DropDownList("Department", (List<SelectListItem>)ViewBag.Department, "Select Department", new { @class = "form-control custom-dropdown", id = "Department", @onchange = "onChangeFilter()" })
+                                }
+                                else
+                                {
+                                    @Html.DropDownList("Department", new List<SelectListItem>(), "Select Department", new { @class = "form-control custom-dropdown", id = "Department" })
+                                }
+                            </div>
+                        </div>
+
+                        <div class="col-sm-2">
+                            <div class="form-group ">
+                                <label for="floor-dropdown" class="label-spacing">Department1</label>
+                                @if (ViewBag.BUList != null)
+                                {
+                                    @Html.DropDownList("Department1", (List<SelectListItem>)ViewBag.Department, "Select Department", new { @class = "form-control custom-dropdown", id = "Department1", @onchange = "onChangeFilter()" })
+                                }
+                                else
+                                {
+                                    @Html.DropDownList("Department1", new List<SelectListItem>(), "Select Department", new { @class = "form-control custom-dropdown", id = "Department1" })
+                                }
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <table id="tblDataBU" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr>
+
+                                <th>Building</th>
+                                <th>FloorName</th>
+                                <th>Wing</th>
+                                <th>Employee Name</th>
+                                <th>Business Unit</th>
+                                <th>Vertical</th>
+                                <th>Department</th>
+                                <th>Department1</th>
+                                <th>Department2</th>
+                                <th>Department3</th>
+                                <th>Department4</th>
+                                <th>Department5</th>
+                                <th>LC</th>
+                                <th>MC</th>
+                                <th>BR</th>
+                                <th>MR</th>
+                                <th>Cubical</th>
+                                <th>WS</th>
+                                <th>Room visitor</th>
+                                <th>Communication Room</th>
+                                <th>CC TV Room</th>
+                                <th>Utility</th>
+                                <th>Total</th> <!-- New Column -->
+                            </tr>
+                        </thead>
+                        <tbody>
+                           
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+
+    <div class="row card-body">
+
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <label> Consolidated Report</label>
+
+                    <button type="button" title="Download Report" class="download-btn" id="downloadBUDept" style="padding: 0px 5px;">
+                        <i class="fas fa-file-excel"></i>
+                    </button>
+                </div>
+                <div class="" style="margin-left:10px;margin-right:10px;">
+                    <div class="row" style=" margin:0px;">
+
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label for="buildingDropdown" class="label-spacing">Building</label>
+                                @Html.DropDownList("BuildingName", (SelectList)ViewBag.SeatingMasterlist, "Select",
+                                new { @class = "form-control custom-dropdown", id = "buildingDropdownBUDept", @onchange = " onChangeFilterBUDept()" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label for="floor-dropdown" class="label-spacing">Floor</label>
+                                @Html.DropDownList("Floor", (SelectList)ViewBag.FloorList, "Select",
+                                    new { @class = "form-control custom-dropdown", id = "floor-dropdownBUDept", @onchange = " onChangeFilterBUDept()" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-2">
+                            <div class="form-group ">
+                                <label for="floor-dropdown" class="label-spacing">Wing</label>
+                                @Html.DropDownList("Wing", (SelectList)ViewBag.WingList, "Select",
+                                    new { @class = "form-control custom-dropdown", id = "wing-dropdownBUDept", @onchange = " onChangeFilterBUDept()" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-2">
+                            <div class="form-group ">
+                                <label for="floor-dropdown" class="label-spacing">BU</label>
+                                @if (ViewBag.BUList != null)
+                                {
+                                    @Html.DropDownList("businessUnitSelect", (List<SelectListItem>)ViewBag.BUList, "Select BU", new { @class = "form-control custom-dropdown", id = "businessUnitSelectBUDept", @onchange = " onChangeFilterBUDept()" })
+                                }
+                                else
+                                {
+                                    @Html.DropDownList("businessUnitSelect", new List<SelectListItem>(), "Select BU", new { @class = "form-control custom-dropdown", id = "businessUnitSelectBUDept" })
+                                }
+                            </div>
+                        </div>
+
+                        <div class="col-sm-2">
+                            <div class="form-group ">
+                                <label for="floor-dropdown" class="label-spacing">Department</label>
+                                @if (ViewBag.BUList != null)
+                                {
+                                    @Html.DropDownList("Department", (List<SelectListItem>)ViewBag.Department, "Select Department", new { @class = "form-control custom-dropdown", id = "DepartmentBUDept", @onchange = " onChangeFilterBUDept()" })
+                                }
+                                else
+                                {
+                                    @Html.DropDownList("Department", new List<SelectListItem>(), "Select Department", new { @class = "form-control custom-dropdown", id = "DepartmentBUDept" })
+                                }
+                            </div>
+                        </div>
+
+                        <div class="col-sm-2">
+                            <div class="form-group ">
+                                <label for="floor-dropdown" class="label-spacing">Department1</label>
+                                @if (ViewBag.BUList != null)
+                                {
+                                    @Html.DropDownList("Department1", (List<SelectListItem>)ViewBag.Department, "Select Department", new { @class = "form-control custom-dropdown", id = "Department1BUDept", @onchange = " onChangeFilterBUDept()" })
+                                }
+                                else
+                                {
+                                    @Html.DropDownList("Department1", new List<SelectListItem>(), "Select Department", new { @class = "form-control custom-dropdown", id = "Department1BUDept" })
+                                }
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <table id="tblDataBUDept">
+                        <thead>
+                            <tr>
+
+                                <th>Building</th>
+                                <th>FloorName</th>
+                                <th>Wing</th>
+                                <th>Business Unit</th>
+                                <th>Department</th>
+                                <th>Department1</th>
+                                <th>LC</th>
+                                <th>MC</th>
+                                <th>BR</th>
+                                <th>MR</th>
+                                <th>Cubical</th>
+                                <th>WS</th>
+                                <th>Room visitor</th>
+                                <th>Communication Room</th>
+                                <th>CC TV Room</th>
+                                <th>Utility</th>
+                                <th>Total</th> <!-- New Column -->
+                            </tr>
+                        </thead>
+                        <tbody>
+                            
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+   
+
+
+
+</div>
+<br />
+
+
+
+
+
+<script src="https://cdn.canvasjs.com/canvasjs.min.js"></script>
+<script type="text/javascript">
+
+    function fetchData(building,chartId) {
+
+
+        $.ajax({
+            url: '@Url.Action("GetSeatCountByType", "Home")',
+            type: 'GET',
+            data: {
+                buildingName: building
+            },
+            success: function (countModel) {
+
+                const labels = [];
+                const data = [];
+                const backgroundColors = [];
+
+                const typeColors = {
+                    "BR": "#150342", // Red for Type1
+                    "MR": "#33FF57", // Green for Type2
+                    "LC": "#eda011", // Blue for Type3
+                    "MC": "#FF33A6", // Blue for Type3
+                    "WS": "#4287f5", // Blue for Type3
+                    "Cubical": "#900C3F", // Blue for Type3
+                    "Lounge": "#581845", // Blue for Type3
+                    // Add more types and colors as needed
+                };
+
+                // Function to get color for a specific type
+                function getColorForType(type) {
+                    return typeColors[type] || "#000000"; // Default to black if type is not found
+                }
+
+                countModel.forEach(item => {
+                    labels.push(item.Type);  // Assuming SeatType is a property
+                    data.push(item.SeatCount);    // Assuming SeatCount is a property
+
+                  // backgroundColors.push(getRandomColor());
+
+                   backgroundColors.push(getColorForType(item.Type));
+
+                });
+
+
+                // Initialize the chart after data is fetched
+                const ctx = document.getElementById(chartId).getContext('2d');
+                const ChartSky = new Chart(ctx, {
+                    type: 'pie', // Use 'pie' for a pie chart
+                    data: {
+                        labels: labels, // Array of labels for the chart
+                        datasets: [{
+                            label: 'Seat Distribution', // Dataset label for the legend
+                            data: data,                 // Data values for the pie chart
+                            backgroundColor: backgroundColors, // Background colors for each slice
+                            borderWidth: 1,            // Border width for each slice
+                        }]
+                    },
+                    options: {
+                        responsive: true, // Responsive chart
+                        plugins: {
+                            legend: {
+                                position: 'top'
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (tooltipItem) {
+                                        return tooltipItem.label + ': ' + tooltipItem.raw; // Display label and value in tooltip
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            },
+            error: function (error) {
+                console.log('Error:', error);
+            }
+        });
+
+
+
+    }
+
+    // Document Ready Function
+    $(document).ready(function () {
+        fetchData('Sky','ChartSky');
+        fetchData('Tree','ChartTree');
+        fetchData('Aqua', 'ChartAqua');
+
+
+        $('#buildingDropdown').val("Sky");
+        $('#floor-dropdown').val("0");
+        $('#buildingDropdownBUDept').val("Sky");
+        $('#floor-dropdownBUDept').val("0");
+
+
+
+        onChangeFilter();
+        onChangeFilterBUDept();
+
+        //$('#tblDataBU').DataTable({
+        //    autoFill: true,
+        //    paging: false,
+        //    search: false
+        //});
+
+        //$('#tblDataType').DataTable({
+        //    autoFill: true,
+        //    paging: false,
+        //    search: false
+        //});
+
+
+        $('#downloadType').click(function () {
+
+            // Fetch values from form fields or other sources
+
+            // Construct the download URL with query parameters
+            var downloadUrl = '@Url.Action("DownloadReportByType", "Home")';
+
+            // Create a temporary link element to initiate the download
+            var link = document.createElement('a');
+            link.href = downloadUrl;
+            link.target = '_blank'; // Open in a new tab
+            link.click();
+
+        });
+
+
+
+        $('#downloadArea').click(function () {
+            // Fetch values from form fields or other sources
+
+
+            // Construct the download URL with query parameters
+            var downloadUrl = '@Url.Action("DownloadBuildingArea", "Home")';
+
+            // Create a temporary link element to initiate the download
+            var link = document.createElement('a');
+            link.href = downloadUrl;
+            link.target = '_blank'; // Open in a new tab
+            link.click();
+
+        });
+
+        $('#downloadBU').click(function () {
+            // Fetch values from form fields or other sources
+
+            var building = $('#buildingDropdown').val();
+            var floor = $('#floor-dropdown').val();
+            var wing = $('#wing-dropdown').val();
+            var BU = $('#businessUnitSelect').val();
+            var Department = $('#Department').val();
+            var Department1 = $('#Department1').val();
+
+            // Construct the download URL with query parameters
+            var downloadUrl = '@Url.Action("DownloadReportByBU", "Home")' +
+                '?buildingName=' + encodeURIComponent(building) +
+                '&floorName=' + encodeURIComponent(floor) +
+                '&Wing=' + encodeURIComponent(wing) +
+                '&BU=' + encodeURIComponent(BU) +
+                '&Department=' + encodeURIComponent(Department) +
+                '&Department1=' + encodeURIComponent(Department1);
+            // Create a temporary link element to initiate the download
+            var link = document.createElement('a');
+            link.href = downloadUrl;
+            link.target = '_blank'; // Open in a new tab
+            link.click();
+
+        });
+
+        $('#downloadBUDept').click(function () {
+            // Fetch values from form fields or other sources
+
+            var building = $('#buildingDropdownBUDept').val();
+            var floor = $('#floor-dropdownBUDept').val();
+            var wing = $('#wing-dropdownBUDept').val();
+            var BU = $('#businessUnitSelectBUDept').val();
+            var Department = $('#DepartmentBUDept').val();
+            var Department1 = $('#Department1BUDept').val();
+
+            // Construct the download URL with query parameters
+            var downloadUrl = '@Url.Action("DownloadReportByBUDept", "Home")' +
+                '?buildingName=' + encodeURIComponent(building) +
+                '&floorName=' + encodeURIComponent(floor) +
+                '&Wing=' + encodeURIComponent(wing) +
+                '&BU=' + encodeURIComponent(BU) +
+                '&Department=' + encodeURIComponent(Department) +
+                '&Department1=' + encodeURIComponent(Department1);
+            // Create a temporary link element to initiate the download
+            var link = document.createElement('a');
+            link.href = downloadUrl;
+            link.target = '_blank'; // Open in a new tab
+            link.click();
+
+        });
+
+
+    });
+
+    function onChangeFilter() {
+        GetBU();
+    }
+
+    function onChangeFilterBUDept() {
+        GetBUDept();
+    }
+
+    function onChangeFilterBUDeptAmount() {
+        GetBUDept();
+    }
+
+    function GetData() {
+       // var building = $('#buildingDropdown').val();
+        var building = $('#buildingDropdown option:selected').text();
+        if (building == "Select") { // Assuming "Select Building" is your placeholder text
+            building = "";
+        }
+        var floor = $('#floor-dropdown').val();
+        var wing = $('#wing-dropdown').val();
+        var BU = $('#businessUnitSelect').val();
+        var Department = $('#Department').val();
+        var Department1 = $('#Department1').val();
+
+        $.ajax({
+            url: '@Url.Action("GetSeatCountByBU", "Home")',
+            type: 'GET',
+            data: {
+                buildingName: building,
+                floorName: floor,
+                Wing: wing,
+                BU: BU,
+                Department: Department,
+                Department1: Department1
+            },
+            success: function (data) {
+                console.log("Data received: ", data);
+                BindWingData(data, $('#tblDataBU tbody'));
+                //$('#tblDataBU').DataTable().destroy();
+                 //$('#tblDataBU').DataTable({
+  //    autoFill: true,
+  //    paging: false,
+  //    search: false
+  //});
+            },
+            error: function (xhr, status, error) {
+                console.error("Error fetching filtered seats: ", error);
+                console.error("Status: ", status);
+                console.error("Response: ", xhr.responseText);
+            }
+        });
+    }
+
+    function GetDataBUDept() {
+        //var building = $('#buildingDropdownBUDept').val();
+        var building = $('#buildingDropdownBUDept option:selected').text();
+        if (building == "Select") { // Assuming "Select Building" is your placeholder text
+            building = "";
+        }
+        var floor = $('#floor-dropdownBUDept').val();
+        var wing = $('#wing-dropdownBUDept').val();
+        var BU = $('#businessUnitSelectBUDept').val();
+        var Department = $('#DepartmentBUDept').val();
+        var Department1 = $('#Department1BUDept').val();
+
+        $.ajax({
+            url: '@Url.Action("GetSeatCountByBUDept", "Home")',
+            type: 'GET',
+            data: {
+                buildingName: building,
+                floorName: floor,
+                Wing: wing,
+                BU: BU,
+                Department: Department,
+                Department1: Department1
+            },
+            success: function (data) {
+                console.log("Data received: ", data);
+                BindWingDataBUDept(data, $('#tblDataBUDept tbody'));
+
+
+            },
+            error: function (xhr, status, error) {
+                console.error("Error fetching filtered seats: ", error);
+                console.error("Status: ", status);
+                console.error("Response: ", xhr.responseText);
+            }
+        });
+    }
+
+
+    function GetDataBUDeptAmount() {
+        //var building = $('#buildingDropdownBUDept').val();
+        var building = $('#buildingDropdownBUDeptAmount option:selected').text();
+        if (building == "Select") { // Assuming "Select Building" is your placeholder text
+            building = "";
+        }
+        var floor = $('#floor-dropdownBUDeptAmount').val();
+        var wing = $('#wing-dropdownBUDeptAmount').val();
+        var BU = $('#businessUnitSelectBUDeptAmount').val();
+        var Department = $('#DepartmentBUDeptAmount').val();
+
+
+        $.ajax({
+            url: '@Url.Action("GetSeatCountByBUDeptAmount", "Home")',
+            type: 'GET',
+            data: {
+                buildingName: building,
+                floorName: floor,
+                Wing: wing,
+                BU: BU,
+                Department: Department,
+                Department1: Department1
+            },
+            success: function (data) {
+                console.log("Data received: ", data);
+                BindWingDataBUDept(data, $('#tblDataBUDept tbody'));
+
+
+            },
+            error: function (xhr, status, error) {
+                console.error("Error fetching filtered seats: ", error);
+                console.error("Status: ", status);
+                console.error("Response: ", xhr.responseText);
+            }
+        });
+    }
+
+    function GetBU() {
+        var building = $('#buildingDropdown option:selected').text();
+        if (building == "Select") { // Assuming "Select Building" is your placeholder text
+            building = "";
+        }
+        var floor = $('#floor-dropdown').val(); // Ensure the ID is correct
+        var wing = $("#wing-dropdown").val();
+
+        $.ajax({
+            url: '@Url.Action("GetBU", "Home")', // Ensure this is the correct URL
+            type: 'GET',
+            data: {
+                buildingName: building,
+                floorName: floor,
+                Wing: wing
+
+            },
+            success: function (data) {
+
+                PopulateDropDown("#businessUnitSelect", data);
+                GetDepartment();
+            },
+            error: function (xhr, status, error) {
+
+                console.error("Error fetching filtered seats: ", error); // Log the error
+                console.error("Status: ", status);
+                console.error("Response: ", xhr.responseText); // Log the server response
+            }
+        });
+    }
+
+    function GetBUDept() {
+        var building = $('#buildingDropdownBUDept option:selected').text();
+        if (building == "Select") { // Assuming "Select Building" is your placeholder text
+            building = "";
+        }
+        var floor = $('#floor-dropdownBUDept').val(); // Ensure the ID is correct
+        var wing = $("#wing-dropdownBUDept").val();
+
+        $.ajax({
+            url: '@Url.Action("GetBU", "Home")', // Ensure this is the correct URL
+            type: 'GET',
+            data: {
+                buildingName: building,
+                floorName: floor,
+                Wing: wing
+
+            },
+            success: function (data) {
+
+                PopulateDropDown("#businessUnitSelectBUDept", data);
+                GetDepartmentBUDept();
+            },
+            error: function (xhr, status, error) {
+
+                console.error("Error fetching filtered seats: ", error); // Log the error
+                console.error("Status: ", status);
+                console.error("Response: ", xhr.responseText); // Log the server response
+            }
+        });
+    }
+
+    function GetBUDeptAmount() {
+        var building = $('#buildingDropdownBUDeptAmount option:selected').text();
+        if (building == "Select") { // Assuming "Select Building" is your placeholder text
+            building = "";
+        }
+        var floor = $('#floor-dropdownBUDeptAmount').val(); // Ensure the ID is correct
+        var wing = $("#wing-dropdownBUDeptAmount").val();
+
+        $.ajax({
+            url: '@Url.Action("GetBU", "Home")', // Ensure this is the correct URL
+            type: 'GET',
+            data: {
+                buildingName: building,
+                floorName: floor,
+                Wing: wing
+
+            },
+            success: function (data) {
+
+                PopulateDropDown("#businessUnitSelectBUDeptAmount", data);
+                GetDepartmentBUDeptAmount();
+            },
+            error: function (xhr, status, error) {
+
+                console.error("Error fetching filtered seats: ", error); // Log the error
+                console.error("Status: ", status);
+                console.error("Response: ", xhr.responseText); // Log the server response
+            }
+        });
+    }
+
+    function GetDepartment() {
+        var building = $('#buildingDropdown option:selected').text();
+        if (building == "Select") { // Assuming "Select Building" is your placeholder text
+            building = "";
+        }
+        var floor = $('#floor-dropdown').val(); // Ensure the ID is correct
+        var wing = $("#wing-dropdown").val();
+        var BU = $("#businessUnitSelect").val();
+
+        $.ajax({
+            url: '@Url.Action("GetDepartment", "Home")', // Ensure this is the correct URL
+            type: 'GET',
+            data: {
+                buildingName: building,
+                floorName: floor,
+                Wing: wing,
+                BU:BU
+            },
+            success: function (data) {
+
+                PopulateDropDown("#Department", data);
+                GetDepartment1();
+            },
+            error: function (xhr, status, error) {
+
+                console.error("Error fetching filtered seats: ", error); // Log the error
+                console.error("Status: ", status);
+                console.error("Response: ", xhr.responseText); // Log the server response
+            }
+        });
+    }
+
+    function GetDepartmentBUDept() {
+        var building = $('#buildingDropdownBUDept option:selected').text();
+        if (building == "Select") { // Assuming "Select Building" is your placeholder text
+            building = "";
+        }
+        var floor = $('#floor-dropdownBUDept').val(); // Ensure the ID is correct
+        var wing = $("#wing-dropdownBUDept").val();
+        var BU = $("#businessUnitSelectBUDept").val();
+
+        $.ajax({
+            url: '@Url.Action("GetDepartment", "Home")', // Ensure this is the correct URL
+            type: 'GET',
+            data: {
+                buildingName: building,
+                floorName: floor,
+                Wing: wing,
+                BU:BU
+            },
+            success: function (data) {
+
+                PopulateDropDown("#DepartmentBUDept", data);
+                GetDepartment1BUDept();
+            },
+            error: function (xhr, status, error) {
+
+                console.error("Error fetching filtered seats: ", error); // Log the error
+                console.error("Status: ", status);
+                console.error("Response: ", xhr.responseText); // Log the server response
+            }
+        });
+    }
+
+
+    function GetDepartmentBUDeptAmount() {
+        var building = $('#buildingDropdownBUDeptAmount option:selected').text();
+        if (building == "Select") { // Assuming "Select Building" is your placeholder text
+            building = "";
+        }
+        var floor = $('#floor-dropdownBUDeptAmount').val(); // Ensure the ID is correct
+        var wing = $("#wing-dropdownBUDeptAmount").val();
+        var BU = $("#businessUnitSelectBUDeptAmount").val();
+
+        $.ajax({
+            url: '@Url.Action("GetDepartment", "Home")', // Ensure this is the correct URL
+            type: 'GET',
+            data: {
+                buildingName: building,
+                floorName: floor,
+                Wing: wing,
+                BU:BU
+            },
+            success: function (data) {
+
+                PopulateDropDown("#DepartmentBUDeptAmount", data);
+                GetDataBUDeptAmount();
+            },
+            error: function (xhr, status, error) {
+
+                console.error("Error fetching filtered seats: ", error); // Log the error
+                console.error("Status: ", status);
+                console.error("Response: ", xhr.responseText); // Log the server response
+            }
+        });
+    }
+
+
+    function GetDepartment1() {
+        var building = $('#buildingDropdown option:selected').text();
+        if (building == "Select") { // Assuming "Select Building" is your placeholder text
+            building = "";
+        }
+        var floor = $('#floor-dropdown').val(); // Ensure the ID is correct
+        var wing = $("#wing-dropdown").val();
+        var BU = $("#businessUnitSelect").val();
+        var Department = $("#Department").val();
+
+        $.ajax({
+            url: '@Url.Action("GetDepartment1", "Home")', // Ensure this is the correct URL
+            type: 'GET',
+            data: {
+                buildingName: building,
+                floorName: floor,
+                Wing: wing,
+                BU: BU,
+                Department:Department
+            },
+            success: function (data) {
+
+                PopulateDropDown("#Department1", data);
+                GetData();
+            },
+            error: function (xhr, status, error) {
+
+                console.error("Error fetching filtered seats: ", error); // Log the error
+                console.error("Status: ", status);
+                console.error("Response: ", xhr.responseText); // Log the server response
+            }
+        });
+    }
+
+
+    function GetDepartment1BUDept() {
+        var building = $('#buildingDropdownBUDept option:selected').text();
+        if (building == "Select") { // Assuming "Select Building" is your placeholder text
+            building = "";
+        }
+        var floor = $('#floor-dropdownBUDept').val(); // Ensure the ID is correct
+        var wing = $("#wing-dropdownBUDept").val();
+        var BU = $("#businessUnitSelectBUDept").val();
+        var Department = $("#DepartmentBUDept").val();
+
+        $.ajax({
+            url: '@Url.Action("GetDepartment1", "Home")', // Ensure this is the correct URL
+            type: 'GET',
+            data: {
+                buildingName: building,
+                floorName: floor,
+                Wing: wing,
+                BU: BU,
+                Department:Department
+            },
+            success: function (data) {
+
+                PopulateDropDown("#Department1BUDept", data);
+                GetDataBUDept();
+            },
+            error: function (xhr, status, error) {
+
+                console.error("Error fetching filtered seats: ", error); // Log the error
+                console.error("Status: ", status);
+                console.error("Response: ", xhr.responseText); // Log the server response
+            }
+        });
+    }
+
+ 
+
+    function BindWingData(WingSeats, WingTable) {
+        // Initialize DataTable only once
+        if (!$.fn.DataTable.isDataTable('#tblDataBU')) {
+            $('#tblDataBU').DataTable({
+                autoFill: true,
+                paging: true, // Enable paging
+                pageLength: 10,
+                searching: false, // Disable search if not needed
+                destroy: true     // Allow reinitialization if needed
+            });
+        }
+
+        // Get DataTable instance
+        var dataTable = $('#tblDataBU').DataTable();
+
+        // Clear existing data
+        dataTable.clear();
+
+        // Prepare new rows
+        var rows = [];
+        for (var i = 0; i < WingSeats.length; i++) {
+            var data = WingSeats[i];
+            rows.push([
+                data.BuildingName,
+                data.FloorName,
+                data.Wing,
+                data.EmployeeName,
+                data.BU,
+                data.Vertical,
+                data.Department,
+                data.Department1,
+                data.Department2,
+                data.Department3,
+                data.Department4,
+                data.Department5,
+                data.LC,
+                data.MC,
+                data.BR,
+                data.MR,
+                data.Cubical,
+                data.WS,
+                data.Room_visitor,
+                data.Communication_Room,
+                data.CC_TV_Room,
+                data.Utility,
+                data.Total
+            ]);
+        }
+        // Add new data to the table
+        dataTable.rows.add(rows).draw();
+    }
+      
+
+    function BindWingDataBUDept(WingSeats, WingTable) {
+        // Ensure the table is initialized as a DataTable
+        if (!$.fn.DataTable.isDataTable('#tblDataBUDept')) {
+            $('#tblDataBUDept').DataTable({
+                autoFill: true,
+                paging: true, // Enable paging
+                pageLength: 10, // Number of rows per page
+                searching: false, // Disable search
+                destroy: true, // Allow reinitialization
+                columns: [
+                    { title: "Building" },
+                    { title: "FloorName" },
+                    { title: "Wing" },
+                    { title: "Business Unit" },
+                    { title: "Department" },
+                    { title: "Department1" },
+                    { title: "LC" },
+                    { title: "MC" },
+                    { title: "BR" },
+                    { title: "MR" },
+                    { title: "Cubical" },
+                    { title: "WS" },
+                    { title: "Room visitor" },
+                    { title: "Communication Room" },
+                    { title: "CC TV Room" },
+                    { title: "Utility" },
+                    { title: "Total" }
+                ]
+            });
+        }
+
+        // Get the DataTable instance
+        var dataTable = $('#tblDataBUDept').DataTable();
+
+        // Clear existing data
+        dataTable.clear();
+
+        // Prepare rows dynamically
+        var rows = [];
+        for (var i = 0; i < WingSeats.length; i++) {
+            var data = WingSeats[i];
+            rows.push([
+                data.BuildingName,
+                data.FloorName,
+                data.Wing,
+                data.BU,
+                data.Department,
+                data.Department1,
+                data.LC,
+                data.MC,
+                data.BR,
+                data.MR,
+                data.Cubical,
+                data.WS,
+                data.Room_visitor,
+                data.Communication_Room,
+                data.CC_TV_Room,
+                data.Utility,
+                data.Total
+            ]);
+        }
+
+        // Add new data and redraw the table
+        dataTable.rows.add(rows).draw();
+    }
+
+    function getRandomColor() {
+        const letters = '0123456789ABCDEF';
+        let color = '#';
+        for (let i = 0; i < 6; i++) {
+            color += letters[Math.floor(Math.random() * 16)];
+        }
+        return color;
+    }
+
+    function PopulateDropDown(dropDownId, list) {
+        var selected = $(dropDownId).val();
+
+        $(dropDownId).empty();
+        $(dropDownId).append("<option value=''>Select</option>")
+        $.each(list, function (index, row) {
+            $(dropDownId).append("<option value='" + row.Value + "'>" + row.Text + "</option>")
+        });
+
+        if ($(dropDownId).find("option[value='" + selected + "']").length > 0) {
+            // Set the dropdown value to the previously selected value
+            $(dropDownId).val(selected);
+        } else {
+            // Set the dropdown value to empty if the previously selected value does not exist
+            $(dropDownId).val('');
+        }
+    }
+</script>
+

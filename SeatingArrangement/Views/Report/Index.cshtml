@@ -1,0 +1,337 @@
+﻿@model List<SeatingArrangement.Models.SeatArrangementDetail>
+
+<style>
+    table.table td {
+        width: 4%;
+        padding: 1px;
+    }
+
+    .seating-grid {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 20px;
+        justify-items: center;
+        margin-top: 20px;
+    }
+
+    
+
+    table {
+      
+        width: 100%;
+    }
+
+    #reportTbl_wrapper {
+        width: 100%;
+        margin-right:15px;
+    }
+
+    td {
+        border: 1px solid #ddd;
+        vertical-align: middle;
+    }
+
+ 
+
+    h2 {
+        color: #4A90E2;
+        margin-bottom: 30px;
+    }
+
+    
+
+    /*.form-group {
+        display: inline-flex;
+        align-items: center;
+    }*/
+
+    h2 {
+        color: #4A90E2;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+   
+    .form-group {
+        margin: 10px 5px;
+    }
+
+        .form-group label {
+            font-weight: 700;
+            font-size: 12px;
+            margin-bottom: 5px;
+            display: inline-block;
+            color: #000;
+        }
+  
+    
+
+    
+    .grayed-out {
+        background-color: #e0e0e0;
+        color: #000;
+        border-color: #aaa;
+        border: 1px solid #d4d4d4;
+        border-radius: 5px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Adds a subtle shadow */
+    }
+
+    .legend-dv {
+        display: flex;
+        align-items: center;
+        margin: 5px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .legend-icon {
+        width: 10px;
+        height: 10px;
+        margin-right: 5px;
+    }
+</style>
+
+<div style="margin-top:10px;">
+    <div class="card">
+        <div class="card-body" style="padding:0px 10px;">
+            <div class="row grayed-out" style="margin: 7px 0px;">
+
+                <div class="row" style=" margin:0px; width: 100%;">
+
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label for="buildingDropdown" class="label-spacing">Building</label>
+                            @Html.DropDownList("BuildingName", (SelectList)ViewBag.SeatingMasterlist, "Select Building",
+                            new { @class = "form-control custom-dropdown", id = "buildingDropdown", @onchange = "filterChairsBybuilding()" })
+                        </div>
+                    </div>
+
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label for="floor-dropdown" class="label-spacing">Floor</label>
+                            @Html.DropDownList("Floor", (SelectList)ViewBag.FloorList, "Select Floor",
+                                new { @class = "form-control custom-dropdown", id = "floor-dropdown", @onchange = "filterChairsBybuilding()" })
+                        </div>
+                    </div>
+
+                    <div class="col-sm-2">
+                        <div class="form-group ">
+                            <label for="floor-dropdown" class="label-spacing">Wing</label>
+                            @Html.DropDownList("Wing", (SelectList)ViewBag.WingList, "Select Wing",
+                                new { @class = "form-control custom-dropdown", id = "wing-dropdown", @onchange = "filterChairsBybuilding()" })
+                        </div>
+                    </div>
+
+
+
+                    <div class="col-sm-3">
+                        <div class="form-group ">
+                            <label for="floor-dropdown" class="label-spacing">BU</label>
+                            @if (ViewBag.BUList != null)
+                            {
+                                @Html.DropDownList("businessUnitSelect", (List<SelectListItem>)ViewBag.BUList, "Select BU", new { @class = "form-control custom-dropdown", id = "businessUnitSelect", @onchange = "filterChairsBybuilding()" })
+                            }
+                            else
+                            {
+                                @Html.DropDownList("businessUnitSelect", new List<SelectListItem>(), "Select BU", new { @class = "form-control custom-dropdown", id = "businessUnitSelect" })
+                            }
+                        </div>
+                    </div>
+
+                    <div class="col-sm-3">
+
+                        <div class="form-group" style="margin-right: 15px;">
+                            <label for="vertical-dropdown" class="label-spacing">Vertical</label>
+                            @Html.DropDownList("Vertical", (SelectList)ViewBag.VerticalList, "Select", new { @class = "form-control custom-dropdown", id = "vertical-dropdown", @onchange = "filterChairsBybuilding()" })
+                        </div>
+
+                    </div>
+                </div>
+
+
+
+                @*<button type="submit" class="btn btn-primary input-group-append" style="height:max-content">Download Excel</button>*@
+
+
+                <div class="d-flex justify-content-end" style="width: 100%; padding: 5px;">
+                    <button type="submit" id="downloadExcel" class="btn btn-primary" style="height:max-content;margin-right:15px;"> <i class="fas fa-file-excel"></i> Download</button>
+                </div>
+
+
+            </div>
+
+
+        </div>
+    </div>
+
+    <br />
+
+    <div class="card">
+        <div class="card-body" style="padding:0px 10px;">
+            <div class="row" style="margin: 7px 10px;width:100%;">
+                <table id="reportTbl" class="display">
+                    <thead>
+                        <tr>
+                            <th>Emp Code</th>
+                            <th>Name</th>
+                            <th>Building</th>
+                            <th>Floor</th>
+                            <th>Wing</th>
+                            <th>BU</th>
+                            <th>Vertical</th>
+                            <th>Seating Allocation</th>
+                            <th>Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<script>
+
+    $(document).ready(function () {
+
+        $('#reportTbl').DataTable({
+            paging: true,
+            searching: true,
+            pageLength: 10,
+            ordering: false, // Disable sorting on all columns
+            lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "All"]],
+            columnDefs: [
+                { width: "10%", targets: 0 },  // Emp Code column
+                { width: "10%", targets: 1 },  // Name column
+                { width: "10%", targets: 2 },  // Building column
+                { width: "10%", targets: 3 },  // Floor column
+                { width: "10%", targets: 4 },  // Wing column
+                { width: "15%", targets: 5 },  // Bu
+                { width: "15%", targets: 6 },   // Vertical
+                { width: "10%", targets: 7 },   // Seating Allocation column
+                { width: "10%", targets: 7 },   // Type
+            ],
+            autoWidth: false
+        });
+
+        filterChairsBybuilding();
+        $('#downloadExcel').click(function () {
+          
+            // Fetch values from form fields or other sources
+            var building = $('#buildingDropdown').val();
+            var floor = $('#floor-dropdown').val();
+            var wing = $('#wing-dropdown').val();
+            var BuisnessUnit = $('#businessUnitSelect').val();
+            var Vertical = $('#vertical-dropdown').val();
+
+            // Construct the download URL with query parameters
+            var downloadUrl = '@Url.Action("DownloadActivityReport", "Report")' +
+                '?buildingName=' + encodeURIComponent(building) +
+                '&floorName=' + encodeURIComponent(floor) +
+                '&BuisnessUnit=' + encodeURIComponent(BuisnessUnit)+
+                '&Wing=' + encodeURIComponent(wing)+
+                '&Vertical=' + encodeURIComponent(Vertical);
+
+            // Create a temporary link element to initiate the download
+            var link = document.createElement('a');
+            link.href = downloadUrl;
+            link.target = '_blank'; // Open in a new tab
+            link.click();
+
+        });
+
+
+    });
+
+    function filterChairsBybuilding() {
+        // Get selected values from the dropdowns
+        var building = $('#buildingDropdown').val();
+        var floor = $('#floor-dropdown').val();
+        var wing = $('#wing-dropdown').val();
+        var BuisnessUnit = $('#businessUnitSelect').val();
+        var Vertical = $('#vertical-dropdown').val();
+
+        // Perform an AJAX request to fetch filtered data
+        $.ajax({
+            url: '@Url.Action("GetFilteredSeats", "Report")',
+            type: 'GET',
+            data: {
+                buildingName: building,
+                floorName: floor,
+                Wing: wing,  
+                BuisnessUnit: BuisnessUnit,
+                Vertical: Vertical
+            },
+            success: function (data) {
+                console.log("Data received: ", data);
+                BindWingData(data, $('#reportTbl tbody'));
+
+
+            },
+            error: function (xhr, status, error) {
+                console.error("Error fetching filtered seats: ", error);
+                console.error("Status: ", status);
+                console.error("Response: ", xhr.responseText);
+            }
+        });
+    }
+
+    function BindWingData(WingSeats, WingTable) {
+        WingTable.empty();
+        for (var i = 0; i < WingSeats.length; i++) {
+            var data = WingSeats[i];
+            var row = '<tr>';
+            row += '<td>' + data.EmpDomailId + '</td>';
+            row += '<td>' + data.EmployeeName + '</td>';
+            row += '<td>' + data.BuildingName + '</td>';
+            row += '<td>' + data.FloorName + '</td>';
+            row += '<td>' + data.Wing + '</td>';
+            row += '<td>' + data.BusinessUnit + '</td>';
+            row += '<td>' + data.VerticalName + '</td>';
+            row += '<td>' + data.AllocatedNumberWS + '</td>';
+            row += '<td>' + data.Type + '</td>';
+            row += '</tr>';
+            WingTable.append(row);
+        }
+
+        $('#reportTbl').DataTable().clear().rows.add(WingTable.children()).draw();
+
+    }
+
+    $(document).ready(function () {
+        $('#buildingDropdown, #floor-dropdown, #businessUnitSelect, #wing-dropdown','#vertical-dropdown').on('change', function () {
+            filterChairsBybuilding();
+        });
+    });
+
+    function fnExcelReport() {
+        var table_div;
+        var a = document.createElement('a');
+
+        table_div = document.getElementById('reportTblDownload');
+
+        // Clone the table to avoid modifying the original HTML
+        var clonedTable = table_div.cloneNode(true);
+        var rows = clonedTable.rows;
+
+        // Add sequential numbering for each cell
+        for (var i = 0; i < rows.length; i++) {
+            var cells = rows[i].cells;
+            for (var j = 0; j < cells.length; j++) {
+                cells[j].innerText = `Row ${i + 1} Col ${j + 1}: ${cells[j].innerText}`;
+            }
+        }
+
+        a.download = "SOEWSMSReport" + new Date().toLocaleString();
+
+        var blobData = new Blob(['\ufeff' + clonedTable.outerHTML], { type: 'application/vnd.ms-excel' });
+        var url = window.URL.createObjectURL(blobData);
+
+        a.href = url;
+        a.click();
+    }
+
+</script>

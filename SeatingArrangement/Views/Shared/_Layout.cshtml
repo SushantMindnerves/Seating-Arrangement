@@ -1,0 +1,308 @@
+﻿@using SeatingArrangement.Models;
+@{ UserInfo _userInfo = (UserInfo)HttpContext.Current.Session["__UserInfo"]; }
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOEWSMS</title>
+    <link rel="shortcut icon" href="~/images/favicon.ico" type="images/favicon.ico">
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Content/customstyle.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link href="~/Content/jquery-ui.css" rel="stylesheet" />
+
+    <link href="~/Content/ITHelpdesk.css" rel="stylesheet" />
+    <link href="~/Content/toastr.css" rel="stylesheet" />
+    <link href="~/Content/Site.css" rel="stylesheet" />
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script src="~/Scripts/popper.min.js"></script>
+    <script src="~/Scripts/bootstrap.min.js"></script>
+    <script src="~/Scripts/jquery.validate.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+    <script src="~/Scripts/jquery-ui.js"></script>
+    <script src="~/Scripts/toastr.js"></script>
+
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+
+
+    <!-- DataTables JavaScript -->
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+
+    <style>
+        .bg-primary {
+            background-color: #005688;
+            /* background-image: linear-gradient(to right bottom, #003b72, #005688, #007194, #008b96, #0aa391);*/
+            background-image: linear-gradient(to right bottom, #007194, #007194, #007194, #008b96, #0aa391);
+        }
+
+        .text-info {
+            color: #fff !important;
+        }
+
+
+        table thead tr {
+            background-color: #007194 !important;
+            color: #fff !important;
+        }
+
+        table.dataTable thead th, table.dataTable thead td {
+            padding: 3px 5px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.3);
+            border: 1px solid #bfb8b8;
+            text-align: center;
+            font-size: 15px;
+        }
+
+
+        table.dataTable tbody th, table.dataTable tbody td {
+            padding: 4px 7px;
+            font-size: 14px;
+        }
+
+        .btn-action {
+            color: #fff;
+            background: #007194;
+        }
+
+        .card-header {
+            height: 40px;
+            padding: 10px;
+            margin-bottom: 0;
+            background-color: #007194 !important;
+            color: #fff !important;
+            border-bottom: 1px solid rgba(0, 0, 0, .125);
+        }
+
+        .card {
+            border: 1px solid #007194 !important;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            background: #f5f5f5;
+        }
+
+        .card-header-label {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+
+        input, select, button {
+            border-radius: 20px !important;
+            padding: 8px 20px !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="loader"></div>
+
+    <nav class="navbar navbar-expand-md navbar-dark bg-primary fixed-top">
+        <div class="container-fluid">
+            <!-- Left section with sidebar toggle and logo -->
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a id="show-sidebar" class="text-info" href="#" style="margin-right:10px;">
+                        <i class="fa fa-bars"></i>
+                    </a>
+                    <a class="navbar-brand" href="#">
+                        <img src="~/images/Suzlon Logo-white.png" class="d-inline-block align-top" alt="" style="height:45px;">
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Center section with title -->
+            <div class="navbar-text mx-auto" style="color: white;">
+                <h3 style="margin:0;color:white !important">Suzlon One Earth Work Space Management System</h3>
+            </div>
+
+            @*<div class="pull-right">
+                    <div class="ico-item" style="color:#FFFFFF">
+                        <i class="ti-user"></i>&nbsp; <span style="color:#ffffff;font-size:14px;">@_userInfo.Name</span>
+                    </div>
+                </div>*@
+
+            <!-- Right section with user info and sign-out -->
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    @if (_userInfo != null)
+                    {
+                        @*<span style="color:#fff;font-weight:normal;">Welcome: </span>*@
+                        <span style="color: #fff; font-weight: normal;">@_userInfo.Name</span>
+                        <span style="color: #fff; font-weight: normal;"> | </span>
+                        <a href="@Url.Action("LogOut", "Login")" data-toggle="tooltip" title="sign-out" style="color: #fff;">
+                            <i class="fa fa-sign-out"></i>
+                        </a>
+                    }
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+
+    <!-- Bootstrap row -->
+    <div class="row" id="body-row" style="margin-top:10px;">
+        <!-- Sidebar -->
+        <div id="sidebar-container" class="sidebar-expanded d-none d-md-block d-lg-block d-xl-block col-2">
+            <ul class="list-group sticky-top sticky-offset">
+                <!-- Menu with submenu -->
+
+
+                <li>
+                    <a href="@Url.Action("DisplaySeating", "Seating")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Action"].ToString() == "DisplaySeating" ? "active" : "")">
+                        <i class="fa fa-home fa-fw mr-3"></i> Home
+                    </a>
+                </li>
+
+                <li>
+                    <a href="@Url.Action("BuildingReport", "Home")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Action"].ToString() == "BuildingReport" && ViewContext.RouteData.Values["Controller"].ToString()=="Home" ? "active" : "")">
+                        <i class="fa fa-home fa-fw mr-3"></i> Building Report
+                    </a>
+                </li>
+
+                @if (_userInfo != null && _userInfo.IsAdmin)
+                {
+                    <li>
+                        <a href="@Url.Action("Index", "Home")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Action"].ToString() == "Index" && ViewContext.RouteData.Values["Controller"].ToString()=="Home" ? "active" : "")">
+                            <i class="fa fa-bar-chart fa-fw mr-3"></i> Charts
+                        </a>
+                    </li>
+                    <li>
+                        <a href="@Url.Action("Index", "Report")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Action"].ToString() == "Index" && ViewContext.RouteData.Values["Controller"].ToString()=="Report" ? "active" : "")">
+                            <i class="fa fa-file-excel fa-fw mr-3"></i> Reports
+                        </a>
+                    </li> 
+                    <li>
+                        <a href="@Url.Action("AddNewSeat", "Admin")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Action"].ToString() == "AddNewSeat" && ViewContext.RouteData.Values["Controller"].ToString()=="Admin" ? "active" : "")">
+                            <i class="fa fa-plus fa-fw mr-3"></i> Add New Seat
+                        </a>
+                    </li> 
+                    
+                    <li>
+                        <a href="@Url.Action("NotAllocated", "Admin")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Action"].ToString() == "NotAllocated" && ViewContext.RouteData.Values["Controller"].ToString()=="Admin" ? "active" : "")">
+                            <span><i class="fas fa-chair fa-fw mr-3"></i> </span>
+                            Seat Not Allocated
+                        </a>
+                    </li>
+                    <li>
+                        <a href="@Url.Action("Index", "Admin")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Action"].ToString() == "Index" && ViewContext.RouteData.Values["Controller"].ToString() == "Admin" ? "active" : "")">
+                            <i class="fa fa-user-cog fa-fw mr-3"></i> Admin
+                        </a>
+                    </li>
+                    @*<li>
+                        <a href="@Url.Action("Uploadexcel", "Seating")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Action"].ToString() == "Uploadexcel" ? "active" : "")">
+                            <i class="fa fa-cloud-upload fa-fw mr-2 align-middle"></i> Upload Excel
+                        </a>
+                    </li>*@
+                }
+
+                @*@if (_userInfo.DomainID.Trim().ToLower() =="skhan" &&
+                     (_userInfo.Name.Trim() == "Shariq Shamim Khan" || _userInfo.Name.Trim() == "Shariq Khan"))
+                    {
+                        <li>
+                            <a href="@Url.Action("Index", "Admin")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Action"].ToString() == "Index" && ViewContext.RouteData.Values["Controller"].ToString() == "Admin" ? "active" : "")">
+                                <i class="fa fa-user-cog fa-fw mr-3"></i> Admin
+                            </a>
+                        </li>
+                    }*@
+
+                @*<li>
+
+                        <a href="@Url.Action("Index", "Admin")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Action"].ToString() == "Index" && ViewContext.RouteData.Values["Controller"].ToString()=="Admin" ? "active" : "")">
+                            <i class="fa fa-user-cog fa-fw mr-3"></i> Admin
+                        </a>
+                    </li>*@
+
+            </ul>
+        </div>
+        <div class="col" style="margin-right:15px;">
+            @RenderBody()
+        </div>
+    </div>
+
+    <!-- Bootstrap modal popup -->
+    <div class="modal fade" id="ConfirmationModal" tabindex="-1" role="dialog" aria-labelledby="ConfirmationModalLabel">
+        <div class="modal-dialog modal-sm" role="document">
+            <div class="modal-content bg-light text-dark">
+                <div class="modal-header alert alert-danger">
+                    <h4 class="modal-title" id="ConfirmationModalLabel">Confirmation</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p class="show-message"></p>
+                    <input type="hidden" id="DocId" />
+                    <input type="hidden" id="FileName" />
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-default" data-dismiss="modal">Cancel</button>
+                    <button class="btn btn-success btn-confirm" onclick="DeleteConfirm();">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="PDFViewerModal" tabindex="-1" role="dialog" aria-labelledby="PDFViewerModalLabel">
+        <div class="modal-dialog modal-full" role="document">
+            <div class="modal-content bg-light text-dark">
+                <div class="modal-header alert alert-info">
+                    <h4 class="modal-title" id="PDFViewerModalLabel">PDF Viewer</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    @*<iframe name="FileViewer" id="FileViewer"></iframe>*@
+                    <embed name="FileViewer" id="FileViewer" type="application/pdf" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- End of the boostrap modal popup -->
+
+
+    <script type="text/javascript">
+        /* $(window).load(function () {*/
+        $(window).on('load', function () {
+            $(".loader").fadeOut("slow");
+        });
+
+        $("#show-sidebar").click(function () {
+            if ($("#sidebar-container").hasClass("d-none")) {
+                $("#sidebar-container").removeClass("d-none");
+            }
+            else {
+                $("#sidebar-container").addClass("d-none");
+            }
+            if ($("#show-sidebar i").hasClass("fa-bars")) {
+                $("#show-sidebar i").removeClass("fa-bars").addClass("fa-times");
+            } else {
+                $("#show-sidebar i").removeClass("fa-times").addClass("fa-bars");
+            }
+        });
+
+        //added hide sidebar on load page
+        if ($("#sidebar-container").hasClass("d-md-block")) {
+            $("#sidebar-container").removeClass("d-md-block");
+        }
+        else {
+            $("#sidebar-container").addClass("d-md-block");
+        }
+        if ($("#sidebar-container").hasClass("d-lg-block")) {
+            $("#sidebar-container").removeClass("d-lg-block");
+        }
+        else {
+            $("#sidebar-container").addClass("d-lg-block");
+        }
+        if ($("#sidebar-container").hasClass("d-xl-block")) {
+            $("#sidebar-container").removeClass("d-xl-block");
+        }
+        else {
+            $("#sidebar-container").addClass("d-xl-block");
+        }
+    </script>
+</body>
+</html>

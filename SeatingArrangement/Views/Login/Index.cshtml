@@ -1,0 +1,90 @@
+﻿@using System.Web.Optimization
+@using SeatingArrangement.Models
+@model UserInfo
+
+@{
+    ViewBag.Title = "Index";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <title>Home</title>
+    <link rel="stylesheet" href="~/Content/style.min.css">
+
+    <!-- Waves Effect -->
+    <link rel="stylesheet" href="~/Content/waves.min.css">
+
+    <style>
+        body {
+            background-image: url('./Images/LoginBg.jpg');
+            background-size: cover; /* Adjusts the size of the background image to cover the entire body */
+            background-position: center; /* Centers the background image */
+            background-repeat: no-repeat; /* Prevents the background image from repeating */
+        }
+
+        .frm-single .frm-input .frm-inp {
+            width: 90%;
+            height: 40px;
+            padding: 0;
+            padding-left: 30px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            line-height: 38px;
+            border-left: 3px solid #999;
+        }
+
+        input, button {
+            -webkit-border-radius: 0;
+            -moz-border-radius: 0;
+            border-radius: 0;
+            outline: none;
+        }
+    </style>
+
+</head>
+
+<body style="background: url('./Images/LoginBg.jpg'); background-size: cover; ">
+    <img src="~/Images/LoginBg.jpg" height="100%" width="100%" style="position: absolute;"></img>
+    <div id="single-wrapper">
+        @using (Html.BeginForm("ValidateUser", "Login", FormMethod.Post, new { @class = "frm-single" }))
+        {
+            <div class="inside">
+                @*<div class="title">Suzlon One Earth Work Space Management System</div>*@
+                <div class="title">SOEWSMS</div>
+
+                <div class="frm-title">Login</div>
+                <div class="frm-input">
+                    @Html.TextBoxFor(m => m.DomainID, null, new { placeholder = "Domain Id", @class = "frm-inp", autofocus = "autofocus", @autocomplete = "off", @required = "required" })
+                    <i class="fa fa-user frm-ico"></i>
+                </div>
+
+
+                <div class="frm-input">
+                    @Html.PasswordFor(m => m.Password, new { placeholder = "Password", @class = "frm-inp", autofocus = "autofocus", @required = "required" })
+                    <i class="fa fa-lock frm-ico"></i>
+                </div>
+
+                <button type="submit" class="frm-submit">Login<i class="fa fa-arrow-circle-right"></i></button>
+
+                <div class="frm-footer">Suzlon © 2024.</div>
+
+            </div>
+        }
+    </div><!--/#single-wrapper -->
+    <!-- Scripts -->
+    <script src="~/Scripts/bootstrap.min.js"></script>
+    <script src="~/Scripts/jquery.min.js"></script>
+    <script src="~/Scripts/nprogress.js"></script>
+    <script src="~/Scripts/waves.min.js"></script>
+    <script src="~/Scripts/main.min.js"></script>
+    <script src="~/Scripts/modernizr.min.js"></script>
+</body>
+</html>

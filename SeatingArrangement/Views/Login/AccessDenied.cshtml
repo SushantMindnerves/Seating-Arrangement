@@ -1,0 +1,122 @@
+﻿@using System.Web.Optimization
+@using SeatingArrangement.Models
+@model UserInfo
+
+@{
+    ViewBag.Title = "Access Denied";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Denied</title>
+    <style>
+        /* Basic reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Background gradient and full height */
+        body {
+            background: linear-gradient(135deg, #9b9999, #d7d4d4);
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Container styling */
+        .container {
+            text-align: center;
+            padding: 30px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            width: 85%;
+            max-width: 600px;
+            animation: slide-down 0.5s ease-in-out;
+        }
+
+        /* Error message styling */
+        .error-box h1 {
+            font-size: 8em;
+            color: #ff4c4c;
+            margin-bottom: 10px;
+            animation: pop 0.3s ease;
+        }
+
+        .error-box p {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 25px;
+        }
+
+        /* Back button styling */
+        .back-button {
+            display: inline-block;
+            padding: 15px 25px;
+            background-color: #006cd5;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 1.1em;
+            transition: background-color 0.3s, transform 0.3s;
+        }
+
+        .back-button:hover {
+            background-color: #0056a3;
+            transform: scale(1.05);
+        }
+
+        /* Keyframes for animations */
+        @@keyframes slide-down {
+            0% {
+                transform: translateY(-50%);
+                opacity: 0;
+            }
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @@keyframes pop {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive design for smaller screens */
+        @@media (max-width: 600px) {
+            .error-box h1 {
+                font-size: 5em;
+            }
+
+            .error-box p {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="error-box">
+            <p style="color: #ff4c4c; font-weight: 700;">Access Denied</p>
+            <p>You do not have permission to view this page. Please contact the Admin team for access.</p>
+            <a href="@Url.Action("LogOut", "Login")" class="back-button">Go Back to Login Screen</a>
+        </div>
+    </div>
+</body>
+</html>

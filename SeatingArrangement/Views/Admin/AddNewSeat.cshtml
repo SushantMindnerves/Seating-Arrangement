@@ -1,0 +1,399 @@
+﻿@model SeatingArrangement.Models.SeatArrangementDetail
+
+@{
+    ViewBag.Title = "AddNewSeat";
+}
+
+<div id="editSeatModal">
+    <div class="card">
+        <div class="card-header">
+            <label class="card-header-label">Add New Seat</label>
+        </div>
+        <div class="card-body">
+
+            <div class="row" style="margin-top:-15px;">
+                @using (Html.BeginForm("AddSeat", "Admin", FormMethod.Post, new { id = "AddSeatForm" }))
+                {
+                    <div class="row" style="margin:10px 10px;">
+                        <div class="col-sm-3" style="display:none;">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.Id)
+                                @Html.TextBoxFor(m => m.Id, new { @class = "form-control", placeholder = "Enter ID", id = "seatId", @readOnly = "true" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="label-spacing">Search Employee</label>
+                                @Html.TextBoxFor(m => m.SearchEmp, new { @class = "form-control", autocomplete = "off", placeholder = "Search by Name or Email or Domain Id", id = "SearchEmp" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="label-spacing">Employee Name</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.EmployeeName, new { @class = "form-control", autocomplete = "off", placeholder = "Enter Employee Name", id = "editEmployeeName" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="label-spacing">Employee Code</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.EmpDomailId, new { @class = "form-control", autocomplete = "off", placeholder = "Enter Domain ID", id = "editEmployeeDomainId" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="label-spacing">Department</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.Department, new { @class = "form-control", autocomplete = "off", placeholder = "Enter Department", id = "Department" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="label-spacing">Department1</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.Department1, new { @class = "form-control", autocomplete = "off", placeholder = "Enter Department1", id = "Department1" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="label-spacing">Grade</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.Grade, new { @class = "form-control", autocomplete = "off", placeholder = "Enter Grade", id = "Grade" })
+                            </div>
+                        </div>
+
+
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="label-spacing">Designation</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.EmpSubGrpText, new { @class = "form-control", autocomplete = "off", placeholder = "Enter Emp SubGrp Text", id = "EmpSubGrpText" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="label-spacing">Employee Type</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+
+                                @Html.DropDownListFor(m => m.EmpType, ViewBag.EmpType as List<SelectListItem>, "Select Employee Type", new { @class = "form-control", id = "EmpType" })
+
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="businessUnitSelect" class="label-spacing">BU</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+
+                                @Html.DropDownListFor(m => m.BusinessUnit, ViewBag.BUList as List<SelectListItem>, "Select Type", new { @class = "form-control", id = "BusinessUnit" })
+
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="verticalName" class="label-spacing">Vertical</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+
+                                @Html.DropDownListFor(m => m.VerticalName, (SelectList)ViewBag.VerticalList, "Select Type", new { @class = "form-control", id = "VerticalName" })
+
+                            </div>
+                        </div>
+
+
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="label-spacing">Cost Center</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.CostCenter, new { @class = "form-control", autocomplete = "off", placeholder = "Enter Cost Center", id = "CostCenter" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="label-spacing">Cost Center Description</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.CCDescription, new { @class = "form-control", autocomplete = "off", placeholder = "Enter CC Description", id = "CCDescription" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="label-spacing">SFT</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.SFT, new { @class = "form-control", autocomplete = "off", placeholder = "Enter SFT", id = "SFT" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="label-spacing">SFT With CA</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.SFTWithCA, new { @class = "form-control", autocomplete = "off", placeholder = "SFT With CA", id = "SFTWithCA" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="label-spacing">SFT Cost</label>
+                                <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.SFTCostAllo, new { @class = "form-control", autocomplete = "off", placeholder = "Enter SFT Cost Allo", id = "SFTCostAllo" })
+                            </div>
+                        </div>
+
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="label-spacing">Building Name</label>     <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.DropDownListFor(m => m.BuildingName, (SelectList)ViewBag.SeatingMasterlist, "Select Type", new { @class = "form-control", id = "BuildingName" })
+
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="label-spacing">Floor Name</label>  <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.DropDownListFor(m => m.FloorName, (SelectList)ViewBag.FloorList, "Select Type", new { @class = "form-control", id = "FloorName" })
+
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="label-spacing">Wing</label>      <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.DropDownListFor(m => m.Wing, (SelectList)ViewBag.WingList, "Select Type", new { @class = "form-control", id = "Wing" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="label-spacing">Allocated Number</label> <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.TextBoxFor(m => m.AllocatedNumberWS, new { @class = "form-control", autocomplete = "off", placeholder = "Enter Seating Allocation", id = "AllocatedNumberWS" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="label-spacing">Type</label> <label class="MandatoryAsterick" style="margin:0px;color:red">*</label>
+                                @Html.DropDownListFor(m => m.Type, (SelectList)ViewBag.TypeList, "Select Type",
+                                    new { @class = "form-control", id = "Type" })
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="javascript:resetForm()" data-dismiss="modal">Reset</button>
+                <button type="button" id="saveChangesBtn" class="btn btn-primary">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+
+
+        $("#SearchEmp").autocomplete({
+            minLength: 3,
+            source: function (request, response) {
+                $("#autocomplete-loading-indicator").show(); // Show loading indicator
+
+                $.ajax({
+                    url: '@Url.Action("GetReportingManagerDetails", "Admin")',
+                    type: "POST",
+                    dataType: "json",
+                    data: {
+                        EmployeeName: request.term.toLowerCase().replace(/(^\w{1})|(\s{1}\w{1})/g, match => match.toUpperCase())
+                    },
+                    success: function (data) {
+                        $("#autocomplete-loading-indicator").hide(); // Hide loading indicator
+                        if (data) {
+                            if (data.IsSuccess) {
+                                const obj = JSON.parse(data.sData);
+                                response($.map(obj, function (item) {
+                                    return { label: item.EmpName, value: item.DomainId, EmpCode: item.EmpCode, Designation: item.Designation, EmpGrade: item.EmpGrade, CostCenterCode: item.CostCenterCode, Department: item.DeptName };
+                                }));
+                            }
+                        }
+                    },
+                    error: function () {
+                        $("#autocomplete-loading-indicator").hide(); // Hide loading indicator on error
+                        console.log('Error fetching autocomplete data');
+                    }
+                });
+            },
+            open: function () {
+
+                $(this).removeClass("ui-corner-all").addClass("ui-corner-top");
+            },
+            close: function () {
+                $(this).removeClass("ui-corner-top").addClass("ui-corner-all");
+            },
+            select: function (event, ui) {
+                $(this).val(ui.item.label + " (" + ui.item.value + ")");
+
+                $("#editEmployeeName").val(ui.item.label);
+                $("#editEmployeeDomainId").val(ui.item.EmpCode);
+                $("#Grade").val(ui.item.EmpGrade);
+                $("#EmpSubGrpText").val(ui.item.Designation);
+                $("#CostCenter").val(ui.item.CostCenterCode);
+                $("#Department").val(ui.item.Department);
+                $("#EmpType").val("Suzlon");
+
+                return false;
+            },
+        });
+
+
+        $("#saveChangesBtn").click(function () {
+
+            let isValid = true;
+
+            // Validate fields one by one
+            if ($("#SearchEmp").val().trim() === "") {
+                toastr.warning("Please enter Search Employee");
+                isValid = false;
+                return false;
+            }
+
+            if ($("#editEmployeeName").val().trim() === "") {
+                toastr.warning("Please enter Employee Name");
+                isValid = false;
+                return false;
+            }
+
+            if ($("#editEmployeeDomainId").val().trim() === "") {
+                toastr.warning("Please enter Employee Code");
+                isValid = false;
+                return false;
+            }
+
+            if ($("#Department").val().trim() === "") {
+                toastr.warning("Please enter Department");
+                isValid = false;
+                return false;
+            }
+
+            if (!$("#Department1").val()) {
+                $("#Department1").val(" ");
+            }
+
+            if ($("#Grade").val().trim() === "") {
+                toastr.warning("Please enter Grade");
+                isValid = false;
+                return false;
+            }
+
+            if ($("#EmpSubGrpText").val().trim() === "") {
+                toastr.warning("Please enter Designation");
+                isValid = false;
+                return false;
+            }
+
+            if ($("#EmpType").val() === "") {
+                toastr.warning("Please select Employee Type");
+                isValid = false;
+                return false;
+            }
+
+            if ($("#BusinessUnit").val() === "") {
+                toastr.warning("Please select Business Unit");
+                isValid = false;
+                return false;
+            }
+
+            if ($("#VerticalName").val() === "") {
+                toastr.warning("Please select Vertical");
+                isValid = false;
+                return false;
+            }
+
+            if ($("#CostCenter").val().trim() === "") {
+                toastr.warning("Please enter Cost Center");
+                isValid = false;
+                return false;
+            }
+
+            if ($("#CCDescription").val().trim() === "") {
+                toastr.warning("Please enter Cost Center Description");
+                isValid = false;
+                return false;
+            }
+
+            if ($("#SFT").val().trim() === "") {
+                toastr.warning("Please enter SFT");
+                isValid = false;
+                return false;
+            }
+
+            if ($("#SFTWithCA").val().trim() === "") {
+                toastr.warning("Please enter SFT With CA");
+                isValid = false;
+                return false;
+            }
+
+            if ($("#SFTCostAllo").val().trim() === "") {
+                toastr.warning("Please enter SFT Cost Allocation");
+                isValid = false;
+                return false;
+            }
+
+            if ($("#BuildingName").val() === "") {
+                toastr.warning("Please select Building Name");
+                isValid = false;
+                return false;
+            }
+
+            if ($("#FloorName").val() === "") {
+                toastr.warning("Please select Floor Name");
+                isValid = false;
+                return false;
+            }
+
+            if ($("#Wing").val() === "") {
+                toastr.warning("Please select Wing");
+                isValid = false;
+                return false;
+            }
+
+            if ($("#AllocatedNumberWS").val().trim() === "") {
+                toastr.warning("Please enter Allocated Number");
+                isValid = false;
+                return false;
+            }
+
+            if ($("#Type").val() === "") {
+                toastr.warning("Please select Type");
+                isValid = false;
+                return false;
+            }
+
+            // Submit the form if valid
+            if (isValid) {
+                $("#AddSeatForm").submit();
+            }
+        });
+
+
+    });
+
+    function resetForm() {
+        document.getElementById("AddSeatForm").reset();
+    }
+    toastr.options = {
+        "positionClass": "toast-top-right", // Position of the toastr (top-right, top-left, etc.)
+        "timeOut": "3000", // Duration of the toastr
+    };
+</script>

@@ -1,0 +1,1295 @@
+﻿@model List<SeatingArrangement.Models.SeatArrangementDetail>
+
+<style>
+    table.table td {
+        width: 4%;
+        padding: 1px;
+    }
+
+    .seating-grid {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 20px;
+        justify-items: center;
+        margin-top: 20px;
+    }
+
+    .seat-cell {
+        width: 30px;
+        height: 20px;
+        padding: 2px;
+        text-align: center;
+        font-size: 12px;
+    }
+
+    table {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    td {
+        border: 1px solid #ddd;
+        vertical-align: middle;
+    }
+
+    .seat img {
+        width: 20px;
+        height: 20px;
+    }
+
+    .seat {
+        /* width: 60px;*/
+        /* width: 100px;*/
+        height: 34px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-radius: 5px;
+        font-weight: bold;
+        color: white;
+        position: relative;
+    }
+
+        .seat.available {
+            background-color: #e0e0e0;
+        }
+
+        .seat.occupied {
+            background-color: green;
+        }
+
+    .employee-info {
+        position: absolute;
+        top: 47px;
+        text-align: center;
+        font-size: 10px;
+        background: black;
+        color: white;
+        padding: 2px 5px;
+        border-radius: 3px;
+    }
+
+    .seat-number {
+        font-size: 16px;
+        color: white;
+    }
+
+    .employee-id {
+        font-size: 10px;
+    }
+
+    .employee-name {
+        font-size: 10px;
+    }
+
+    .ws-seat {
+        background-color: black;
+    }
+
+    .lc-seat {
+        background-color: red;
+    }
+
+    .mc-seat {
+        background-color: blue;
+    }
+
+    .meeting-room {
+        background-color: maroon;
+    }
+
+    h2 {
+        color: #4A90E2;
+        margin-bottom: 30px;
+    }
+
+    .seating-grid {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 36px;
+        justify-items: center;
+        margin-top: 20px;
+    }
+
+    .form-group {
+        display: inline-flex;
+        align-items: center;
+    }
+
+    h2 {
+        color: #4A90E2;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .file-upload {
+        display: inline-flex;
+        gap: 10px;
+    }
+
+    .seat .tooltip {
+        visibility: hidden;
+        width: 120px;
+        background-color: #555;
+        color: #fff;
+        text-align: center;
+        padding: 5px;
+        border-radius: 6px;
+        position: absolute;
+        z-index: 1;
+        /* bottom: 125%;*/
+        top: 100%;
+        left: 50%;
+        margin-left: -60px;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+
+    .seat:hover .tooltip {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    .form-group {
+        margin: 10px 5px;
+    }
+
+        .form-group label {
+            font-weight: 700;
+            font-size: 12px;
+            margin-bottom: 5px;
+            display: inline-block;
+            color: #000;
+        }
+
+    .form-control {
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        font-size: 14px;
+        background-color: #fff;
+        transition: border-color 0.3s ease-in-out;
+        height: auto !important;
+    }
+
+        .form-control:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.25);
+            outline: none;
+        }
+
+
+        /* Hover effect */
+        .form-control:hover {
+            border-color: #007bff;
+        }
+
+    .col-sm-2 {
+        padding-right: 15px;
+        padding-left: 15px;
+    }
+
+    .label-spacing {
+        margin-right: 10px;
+        font-size: 12px !important;
+    }
+
+    .small-icon {
+        width: 15px;
+        height: 15px;
+    }
+
+    .small-font {
+        font-size: 12px;
+    }
+
+    .ml-2 {
+        margin-left: 0.5rem;
+    }
+
+    .mb-2 {
+        margin-bottom: 0.5rem;
+    }
+
+    ul {
+        margin-bottom: 0px;
+    }
+
+    .custom-dropdown {
+        font-size: 12px;
+    }
+
+    .label-spacing {
+        margin-bottom: 10px;
+    }
+
+    label {
+        display: inline-block;
+        margin-bottom: 0px;
+    }
+
+    .curved-card-item-role {
+        background: #0047b3;
+        width: max-content;
+        padding: 2px 15px;
+        border: 1px solid #d4d4d4;
+        border-radius: 20px;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .curved-card-item-type {
+        background: #006cd5;
+        width: max-content;
+        padding: 2px 15px;
+        border: 1px solid #d4d4d4;
+        border-radius: 20px;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .bg-color-total {
+        background: #03b909 !important;
+    }
+
+    /* .curved-card-item-bu {
+        background: #006cd5;
+        width: max-content;
+        padding: 2px 15px;
+        border: 1px solid #d4d4d4;
+        border-radius: 5px;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+    }*/
+
+    .tabs-container {
+        display: flex;
+        flex-wrap: wrap; /* Enable wrapping to the next line */
+        gap: 10px; /* Optional: Space between tabs */
+        align-items: center; /* Center align items vertically */
+    }
+
+    .curved-card-item-bu {
+        background: #006cd5;
+        padding: 2px 15px;
+        border: 1px solid #d4d4d4;
+        border-radius: 5px;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        text-align: center;
+        white-space: nowrap; /* Prevent text wrapping inside the tab */
+    }
+
+    .clearfix::after {
+        content: "";
+        clear: both;
+        display: table;
+    }
+
+    .grayed-out {
+        background-color: #e0e0e0;
+        color: #000;
+        border-color: #aaa;
+        border: 1px solid #d4d4d4;
+        border-radius: 5px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Adds a subtle shadow */
+        height: 100%;
+    }
+
+    .legend-dv {
+        display: flex;
+        align-items: center;
+        margin: 5px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .legend-icon {
+        width: 10px;
+        height: 10px;
+        margin-right: 5px;
+        border-radius:20px;
+    }
+
+    #seatCountbasedOnBU {
+        max-height: 150px; /* Set a maximum height for the container */
+        overflow-y: auto; /* Enable vertical scrolling */
+    }
+
+        /* Optional: Customize the scrollbar appearance */
+        #seatCountbasedOnBU::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #seatCountbasedOnBU::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        #seatCountbasedOnBU::-webkit-scrollbar-thumb {
+            background: #006cd5;
+            border-radius: 4px;
+        }
+
+            #seatCountbasedOnBU::-webkit-scrollbar-thumb:hover {
+                background: #004a9c;
+            }
+
+    #seatCountbasedOnBU {
+        display: flex;
+        flex-wrap: wrap; /* Allow items to wrap to the next line */
+        gap: 10px; /* Optional: Add spacing between items */
+    }
+
+
+
+
+    #seatCountbasedOnType {
+        max-height: 150px; /* Set a maximum height for the container */
+        overflow-y: auto; /* Enable vertical scrolling */
+    }
+
+        /* Optional: Customize the scrollbar appearance */
+        #seatCountbasedOnType::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #seatCountbasedOnType::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        #seatCountbasedOnType::-webkit-scrollbar-thumb {
+            background: #006cd5;
+            border-radius: 4px;
+        }
+
+            #seatCountbasedOnType::-webkit-scrollbar-thumb:hover {
+                background: #004a9c;
+            }
+
+    #seatCountbasedOnType {
+        display: flex;
+        flex-wrap: wrap; /* Allow items to wrap to the next line */
+        gap: 10px; /* Optional: Add spacing between items */
+    }
+
+    #seatCountbasedOnRole {
+        max-height: 150px; /* Set a maximum height for the container */
+        overflow-y: auto; /* Enable vertical scrolling */
+    }
+
+        /* Optional: Customize the scrollbar appearance */
+        #seatCountbasedOnRole::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #seatCountbasedOnRole::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        #seatCountbasedOnRole::-webkit-scrollbar-thumb {
+            background: #006cd5;
+            border-radius: 4px;
+        }
+
+            #seatCountbasedOnRole::-webkit-scrollbar-thumb:hover {
+                background: #004a9c;
+            }
+
+    #seatCountbasedOnRole {
+        display: flex;
+        flex-wrap: wrap; /* Allow items to wrap to the next line */
+        gap: 10px; /* Optional: Add spacing between items */
+    }
+</style>
+
+<div>
+    <div class="card">
+        <div class="card-body" style="padding:0px 10px;">
+            <div class="row" style="margin: 0px;">
+                <div class="col-sm-5" style="margin-top: 7px; margin-bottom: 7px;">
+                    <div class="grayed-out" style="align-items: center; display: flex; flex-wrap: wrap;">
+                        <div class="form-group" style="margin-right: 15px;">
+                            <label for="buildingDropdown" class="label-spacing">Building</label>
+                            @Html.DropDownList("BuildingName", (SelectList)ViewBag.SeatingMasterlist, "Select",
+                            new { @class = "form-control custom-dropdown", id = "buildingDropdown", @onchange = "filterChairs()" })
+                        </div>
+                        <div class="form-group" style="margin-right: 15px;">
+                            <label for="floor-dropdown" class="label-spacing">Floor</label>
+                            @Html.DropDownList("Floor", (SelectList)ViewBag.FloorList, "Select",
+                                new { @class = "form-control custom-dropdown", id = "floor-dropdown", @onchange = "filterChairs()" })
+                        </div>
+                        <div class="form-group" style="margin-right: 15px;">
+                            <label for="floor-dropdown" class="label-spacing">BU</label>
+                            @if (ViewBag.BUList != null)
+                            {
+                                @Html.DropDownList("businessUnitSelect", (List<SelectListItem>)ViewBag.BUList, "Select", new { @class = "form-control custom-dropdown", id = "businessUnitSelect", @onchange = "filterChairs()" })
+                            }
+                            else
+                            {
+                                @Html.DropDownList("businessUnitSelect", new List<SelectListItem>(), "Select", new { @class = "form-control custom-dropdown", id = "businessUnitSelect" })
+                            }
+                        </div>
+                        <div class="form-group" style="margin-right: 15px;">
+                            <label for="wing-dropdown" class="label-spacing">Wing</label>
+                            @Html.DropDownList("Wing", (SelectList)ViewBag.WingList, "Select",
+                                new { @class = "form-control custom-dropdown", id = "wing-dropdown", @onchange = "filterChairs()" })
+                        </div>
+                        <div class="form-group" style="margin-right: 15px;">
+                            <label for="vertical-dropdown" class="label-spacing">Vertical</label>
+                            @Html.DropDownList("Vertical", (SelectList)ViewBag.VerticalList, "Select", new { @class = "form-control custom-dropdown", id = "vertical-dropdown", @onchange = "filterChairs()" })
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-sm-3" style="margin-top:7px;margin-bottom:7px;">
+                    <div class="grayed-out" style="padding:0px 5px 5px 5px;">
+                        <label style="font-size: 12px; font-weight: 700;">Based On Employee Type</label>
+                        <div id="seatCountbasedOnRole" style="display:flex;"></div>
+                    </div>
+                </div>
+
+                <div class="col-sm-4" style="padding: 7px;">
+                    <div class="grayed-out">
+
+                        <label style="font-size: 12px; font-weight: 700;margin-left:10px;">Legend</label>
+
+                        <div class="row" style="display: flex;  margin:0px;" id="legendDV">
+
+                            <div class="legend-dv">
+                                <div class="legend-icon" style="background-color: #ff0000;"></div>
+                                <span>Vacant</span>
+                            </div>
+
+                            <div class="legend-dv">
+                                <div class="legend-icon" style="background-color: #9400d3;"></div>
+                                <span>MR (Meeting Room) / BR (Board Room) </span>
+                            </div>
+
+
+                            <div class="legend-dv">
+                                <div class="legend-icon" style="background-color: #4C0026;"></div>
+                                <span>GOMS Business</span>
+                            </div>
+                            <div class="legend-dv">
+                                <div class="legend-icon" style="background-color: green;"></div>
+                                <span>WTG Business</span>
+                            </div>
+
+                            <div class="legend-dv">
+                                <div class="legend-icon" style="background-color: #023334;"></div>
+                                <span>Manuacturing</span>
+                            </div>
+
+                            <div class="legend-dv">
+                                <div class="legend-icon" style="background-color: deepskyblue;"></div>
+                                <span>Corporate Services</span>
+                            </div>
+                            <div class="legend-dv">
+                                <div class="legend-icon" style="background-color: #9d4e0b;"></div>
+                                <span>Technology Group</span>
+                            </div>
+
+                            <div class="legend-dv">
+                                <div class="legend-icon" style="background-color: #8b8b00;"></div>
+                                <span>India Business</span>
+                            </div>
+
+
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+            <div style="height: 1px; background-color: #9b9b9b; margin: 5px -10px;"> </div>
+
+            <div class="row" style="margin:7px 0px;">
+                <div class="col-sm-6">
+                    <div class="grayed-out" style="padding:0px 5px 5px 5px;">
+                        <label style="font-size: 12px; font-weight: 700;">Based On Type</label>
+                        <div id="seatCountbasedOnType" style="display:flex;"></div>
+                    </div>
+                </div>
+
+                <div class="col-sm-6">
+                    <div class="grayed-out" style="padding:0px 5px 5px 5px;">
+                        <label style="font-size: 12px; font-weight: 700;">Based On BU</label>
+                        <div id="seatCountbasedOnBU" style="display:flex;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="floor-00" class="card floor-card" style="margin-top:10px;">
+        <div class="">
+            <div class="row">
+
+                <!-- Left Wing -->
+                <div class="col-md-6" style="padding-top: 5px;">
+                    <div style="position: absolute; float: left; left: 20px; top: 0px;">
+                        <label style="font-size: 18px; font-weight: 600;">L(-1)</label>
+                    </div>
+                    <table id="leftWingTable00" class="table table-bordered" style="margin-top: 20px; width: 100%; table-layout: fixed;">
+
+                        <tbody></tbody>
+
+                    </table>
+                </div>
+
+                <!-- Right Wing -->
+                <div class="col-md-6" style="padding-top: 5px;">
+                    <div style="position: absolute; float: left; left: 20px; top: 0px;">
+                        <label style="font-size: 18px; font-weight: 600;">R(-1)</label>
+
+                    </div>
+                    <table id="rightWingTable00" class="table table-bordered" style="margin-top: 20px; width: 100%; table-layout: fixed;">
+
+                        <tbody></tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div id="floor-0" class="card floor-card" style="margin-top:10px;">
+        <div class="">
+            <div class="row">
+
+                <!-- Left Wing -->
+                <div class="col-md-6" style="padding-top: 5px;">
+                    <div style="position: absolute; float: left; left: 20px; top: 0px;">
+                        <label style="font-size: 18px; font-weight: 600;">L0</label>
+                    </div>
+                    <table id="leftWingTable0" class="table table-bordered" style="margin-top: 20px; width: 100%; table-layout: fixed;">
+
+                        <tbody></tbody>
+
+                    </table>
+                </div>
+
+                <!-- Right Wing -->
+                <div class="col-md-6" style="padding-top: 5px;">
+                    <div style="position: absolute; float: left; left: 20px; top: 0px;">
+                        <label style="font-size: 18px; font-weight: 600;">R0</label>
+
+                    </div>
+                    <table id="rightWingTable0" class="table table-bordered" style="margin-top: 20px; width: 100%; table-layout: fixed;">
+
+                        <tbody></tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="floor-1" class="card floor-card" style="margin-top:10px;">
+        <div class="">
+            <div class="row">
+
+                <!-- Left Wing -->
+                <div class="col-md-6" style="padding-top: 5px;">
+                    <div style="position: absolute; float: left; left: 20px; top: 0px;">
+                        <label style="font-size: 18px; font-weight: 600;">L1</label>
+                    </div>
+                    <table id="leftWingTable1" class="table table-bordered" style="margin-top: 20px; width: 100%; table-layout: fixed;">
+
+                        <tbody></tbody>
+
+                    </table>
+                </div>
+
+                <!-- Right Wing -->
+                <div class="col-md-6" style="padding-top: 5px;">
+                    <div style="position: absolute; float: left; left: 20px; top: 0px;">
+                        <label style="font-size: 18px; font-weight: 600;">R1</label>
+
+                    </div>
+                    <table id="rightWingTable1" class="table table-bordered" style="margin-top: 20px; width: 100%; table-layout: fixed;">
+
+                        <tbody></tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="floor-2" class="card floor-card" style="margin-top:10px;">
+        <div class="">
+            <div class="row">
+
+                <!-- Left Wing -->
+                <div class="col-md-6" style="padding-top: 5px;">
+                    <div style="position: absolute; float: left; left: 20px; top: 0px;">
+                        <label style="font-size: 18px; font-weight: 600;">L2</label>
+
+                    </div>
+                    <table id="leftWingTable2" class="table table-bordered" style="margin-top: 20px; width: 100%; table-layout: fixed;">
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <!-- Right Wing -->
+                <div class="col-md-6" style="padding-top: 5px;">
+                    <div style="position: absolute; float: left; left: 20px; top: 0px;">
+                        <label style="font-size: 18px; font-weight: 600;">R2</label>
+
+                    </div>
+                    <table id="rightWingTable2" class="table table-bordered" style="margin-top: 20px; width: 100%; table-layout: fixed;">
+                        <tbody></tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="floor-3" class="card floor-card" style="margin-top:10px;">
+        <div class="">
+            <div class="row">
+
+                <!-- Left Wing -->
+                <div class="col-md-6" style="padding-top: 5px;">
+                    <div style="position: absolute; float: left; left: 20px; top: 0px;">
+                        <label style="font-size: 18px; font-weight: 600;">L3</label>
+
+                    </div>
+                    <table id="leftWingTable3" class="table table-bordered" style="margin-top: 20px; width: 100%; table-layout: fixed;">
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <!-- Right Wing -->
+                <div class="col-md-6" style="padding-top: 5px;">
+                    <div style="position: absolute; float: left; left: 20px; top: 0px;">
+                        <label style="font-size: 18px; font-weight: 600;">R3</label>
+
+                    </div>
+                    <table id="rightWingTable3" class="table table-bordered" style="margin-top: 20px; width: 100%; table-layout: fixed;">
+                        <tbody></tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<script>
+
+    $(document).ready(function () {
+        // Get the message and status from TempData
+        var message = '@TempData["UploadMessage"]';
+        var status = '@TempData["UploadStatus"]';
+
+        $('#buildingDropdown').val(1);
+        //GetBU();
+        //GetLegends();
+        //filterChairsBybuilding();
+        //GetSeatCountByType();
+        //GetSeatCountByRole();
+        //GetSeatCountByBU();
+
+        executeInSequence();
+     
+
+        if (message) {
+            // Check the status to show success or error notification
+            if (status === "success") {
+                toastr.success(message);  // Display success message
+            } else if (status === "error") {
+                toastr.error(message);    // Display error message
+            }
+        }
+
+    });
+
+    async function executeInSequence() {
+        try {
+            await GetBU();
+      
+        
+        } catch (error) {
+            console.error("An error occurred:", error);
+        }
+    }
+
+
+    function filterChairs() {
+
+        var selectedBusinessUnit = document.getElementById("businessUnitSelect").value;
+        var seatCells = document.querySelectorAll(".seat-cell");
+
+        seatCells.forEach(function (cell) {
+            var businessUnit = cell.getAttribute("data-business-unit");
+            if (selectedBusinessUnit === "" || businessUnit === selectedBusinessUnit) {
+                cell.style.display = ""; // Show the cell
+            } else {
+                cell.style.display = "none"; // Hide the cell
+            }
+        });
+    }
+
+
+    function filterChairsBybuilding() {
+    // Get selected values from the dropdowns
+    var building = $('#buildingDropdown').val();
+    var floor = $('#floor-dropdown').val(); // Ensure the ID is correct
+    var wing = $('#wing-dropdown').val(); // Ensure this ID matches the dropdown
+    var businessUnit = $('#businessUnitSelect').val(); // Ensure this ID matches the dropdown
+    var vertical = $('#vertical-dropdown').val(); // Get the selected value from the Vertical dropdown
+
+        
+    // Perform an AJAX request to fetch filtered data
+    $.ajax({
+        url: '@Url.Action("GetFilteredSeats", "Seating")', // Ensure this is the correct URL
+        type: 'GET',
+        data: {
+            buildingName: building,
+            floorName: floor,
+            wing: wing,
+            BuisnessUnit: businessUnit,
+            vertical: vertical // Add the vertical filter parameter
+        },
+        success: function (data) {
+            console.log("Data received: ", data); // Log the data received
+            // Update the table with the filtered seats
+            updateSeatsTable(data);
+        },
+        error: function (xhr, status, error) {
+            console.error("Error fetching filtered seats: ", error); // Log the error
+            console.error("Status: ", status);
+            console.error("Response: ", xhr.responseText); // Log the server response
+        }
+    });
+}
+
+
+
+    function GetLegends() {
+        var building = $('#buildingDropdown option:selected').text();
+        if (building == "Select") { // Assuming "Select Building" is your placeholder text
+            building = "";        }
+        var floor = $('#floor-dropdown').val(); // Ensure the ID is correct
+        var BuisnessUnit = $('#businessUnitSelect').val();
+        var wing = $("#wing-dropdown").val();    
+        var vertical = $("#vertical-dropdown").val();       
+
+
+        $.ajax({
+            url: '@Url.Action("GetLegends", "Seating")', // Ensure this is the correct URL
+            type: 'GET',
+            data: {
+                buildingName: building,
+                floorName: floor,
+                Wing: wing,
+                BuisnessUnit: BuisnessUnit,
+                vertical: vertical
+            },
+            success: function (data) {
+                
+                let content = ''; // Initialize a variable to hold the HTML content
+                // Loop through the data array and create HTML content
+                data.forEach(function (item) {
+                    
+                    //content += `<div class="curved-card-item-type">${item.Type} (${item.SeatCount})</div>`;
+                    content += ` <div class="legend-dv">
+                                     <div class="legend-icon" style="background-color: ${item.Color};"></div>
+                                     <span>${item.BU}</span>
+                                 </div>`;
+                  
+
+                });
+                // Append the content to the div with id "seatCountbasedOnType"
+                $('#legendDV').html(content);
+            },
+            error: function (xhr, status, error) {
+
+                console.error("Error fetching filtered seats: ", error); // Log the error
+                console.error("Status: ", status);
+                console.error("Response: ", xhr.responseText); // Log the server response
+            }
+        });
+    }
+
+
+    function GetBU() {
+        var building = $('#buildingDropdown option:selected').text();
+        if (building == "Select") { // Assuming "Select Building" is your placeholder text
+            building = "";        }
+        var floor = $('#floor-dropdown').val(); // Ensure the ID is correct
+        var wing = $("#wing-dropdown").val();       
+        var vertical = $("#vertical-dropdown").val();       
+
+        $.ajax({
+            url: '@Url.Action("GetBU", "Seating")', // Ensure this is the correct URL
+            type: 'GET',
+            data: {
+                buildingName: building,
+                floorName: floor,
+                Wing: wing,
+                vertical: vertical,
+            },
+            success: function (data) {
+
+                PopulateDropDown("#businessUnitSelect", data);
+                 GetVertical();
+                 GetLegends();
+                 filterChairsBybuilding();
+                 GetSeatCountByType();
+                 GetSeatCountByRole();
+                 GetSeatCountByBU();
+            },
+            error: function (xhr, status, error) {
+
+                console.error("Error fetching filtered seats: ", error); // Log the error
+                console.error("Status: ", status);
+                console.error("Response: ", xhr.responseText); // Log the server response
+            }
+        });
+    }
+
+
+    function GetVertical() {
+        var building = $('#buildingDropdown option:selected').text();
+        if (building == "Select") { // Assuming "Select Building" is your placeholder text
+            building = "";        }
+        var floor = $('#floor-dropdown').val(); // Ensure the ID is correct
+        var wing = $("#wing-dropdown").val();       
+        var BU = $("#businessUnitSelect").val();       
+
+        $.ajax({
+            url: '@Url.Action("GetVertical", "Seating")', // Ensure this is the correct URL
+            type: 'GET',
+            data: {
+                buildingName: building,
+                floorName: floor,
+                Wing: wing,
+                BU: BU,
+            },
+            success: function (data) {
+
+                PopulateDropDown("#vertical-dropdown", data);
+                 GetLegends();
+                 filterChairsBybuilding();
+                 GetSeatCountByType();
+                 GetSeatCountByRole();
+                 GetSeatCountByBU();
+            },
+            error: function (xhr, status, error) {
+
+                console.error("Error fetching filtered seats: ", error); // Log the error
+                console.error("Status: ", status);
+                console.error("Response: ", xhr.responseText); // Log the server response
+            }
+        });
+    }
+
+
+    @*function filterChairsBybuilding() {
+        // Get selected values from the dropdowns
+        var building = $('#buildingDropdown').val();
+        var floor = $('#floor-dropdown').val(); // Ensure the ID is correct
+        var wing = $('#wing-dropdown').val(); // Ensure this ID matches the dropdown
+        var BuisnessUnit = $('#businessUnitSelect').val(); // Ensure this ID matches the dropdown
+
+        // Perform an AJAX request to fetch filtered data
+        $.ajax({
+            url: '@Url.Action("GetFilteredSeats", "Seating")', // Ensure this is the correct URL
+            type: 'GET',
+            data: {
+                buildingName: building,
+                floorName: floor,
+                Wing: wing,
+                BuisnessUnit: BuisnessUnit
+            },
+            success: function (data) {
+                console.log("Data received: ", data); // Log the data received
+                // Update the table with the filtered seats
+                updateSeatsTable(data);
+            },
+            error: function (xhr, status, error) {
+                console.error("Error fetching filtered seats: ", error); // Log the error
+                console.error("Status: ", status);
+                console.error("Response: ", xhr.responseText); // Log the server response
+            }
+        });
+    }*@
+
+
+    function GetSeatCountByType() {
+        var building = $('#buildingDropdown option:selected').text();
+        if (building == "Select") { // Assuming "Select Building" is your placeholder text
+            building = "";        }
+        var floor = $('#floor-dropdown').val(); // Ensure the ID is correct
+        var BuisnessUnit = $('#businessUnitSelect').val();
+        var wing = $("#wing-dropdown").val();
+        var vertical = $('#vertical-dropdown').val();
+
+        $.ajax({
+            url: '@Url.Action("GetSeatCountByType", "Seating")', // Ensure this is the correct URL
+            type: 'GET',
+            data: {
+                buildingName: building,
+                floorName: floor,
+                Wing: wing,
+                BuisnessUnit: BuisnessUnit,
+                vertical: vertical
+            },
+            success: function (data) {
+
+                let content = ''; // Initialize a variable to hold the HTML content
+                // Loop through the data array and create HTML content
+                data.forEach(function (item) {
+                    if (item.Type.toLowerCase() == "total") {
+                        content += `<div class="curved-card-item-type bg-color-total">${item.Type} (${item.SeatCount})</div>`;
+                    } else {
+                        content += `<div class="curved-card-item-type">${item.Type} (${item.SeatCount})</div>`;
+
+                    }
+
+                });
+                // Append the content to the div with id "seatCountbasedOnType"
+                $('#seatCountbasedOnType').html(content);
+            },
+            error: function (xhr, status, error) {
+
+                console.error("Error fetching filtered seats: ", error); // Log the error
+                console.error("Status: ", status);
+                console.error("Response: ", xhr.responseText); // Log the server response
+            }
+        });
+    }
+
+    function GetSeatCountByRole() {
+        var building = $('#buildingDropdown option:selected').text();
+        if (building == "Select") { // Assuming "Select Building" is your placeholder text
+            building = "";        }
+        var floor = $('#floor-dropdown').val(); // Ensure the ID is correct
+        var BuisnessUnit = $('#businessUnitSelect').val();
+        var wing = $("#wing-dropdown").val();
+        var vertical = $('#vertical-dropdown').val();
+
+        $.ajax({
+            url: '@Url.Action("GetSeatCountByRole", "Seating")', // Ensure this is the correct URL
+            type: 'GET',
+            data: {
+                buildingName: building,
+                floorName: floor,
+                Wing: wing,
+                BuisnessUnit: BuisnessUnit,
+                vertical: vertical
+            },
+            success: function (data) {
+
+                let content = ''; // Initialize a variable to hold the HTML content
+                // Loop through the data array and create HTML content
+                data.forEach(function (item) {
+                    //    content += `<div class="curved-card-item-role">${item.Type} (${item.SeatCount})</div>`;
+
+                    if (item.Type.toLowerCase() == "total") {
+                        content += `<div class="curved-card-item-type bg-color-total">${item.Type} (${item.SeatCount})</div>`;
+                    } else {
+                        content += `<div class="curved-card-item-type">${item.Type} (${item.SeatCount})</div>`;
+                    }
+
+                });
+                // Append the content to the div with id "seatCountbasedOnType"
+                $('#seatCountbasedOnRole').html(content);
+            },
+            error: function (xhr, status, error) {
+                console.error("Error fetching filtered seats: ", error); // Log the error
+                console.error("Status: ", status);
+                console.error("Response: ", xhr.responseText); // Log the server response
+            }
+        });
+    }
+
+
+    function GetSeatCountByBU() {
+        var building = $('#buildingDropdown option:selected').text();
+        if (building == "Select") { // Assuming "Select Building" is your placeholder text
+            building = "";        }
+        var floor = $('#floor-dropdown').val(); // Ensure the ID is correct
+        var BuisnessUnit = $('#businessUnitSelect').val();
+        var wing = $("#wing-dropdown").val();
+        var vertical = $('#vertical-dropdown').val();
+
+        $.ajax({
+            url: '@Url.Action("GetSeatCountByBU", "Seating")', // Ensure this is the correct URL
+            type: 'GET',
+            data: {
+                buildingName: building,
+                floorName: floor,
+                Wing: wing,
+                BuisnessUnit: BuisnessUnit,
+                vertical: vertical
+            },
+            success: function (data) {
+
+                let content = ''; // Initialize a variable to hold the HTML content
+                // Loop through the data array and create HTML content
+                data.forEach(function (item) {
+                    // content += `<div class="curved-card-item-bu">${item.Type} (${item.SeatCount})</div>`;
+
+                    if (item.Type.toLowerCase() == "total") {
+                        content += `<div class="curved-card-item-type bg-color-total">${item.Type} (${item.SeatCount})</div>`;
+                    } else {
+                        content += `<div class="curved-card-item-type">${item.Type} (${item.SeatCount})</div>`;
+                    }
+
+                });
+                // Append the content to the div with id "seatCountbasedOnType"
+                $('#seatCountbasedOnBU').html(content);
+            },
+            error: function (xhr, status, error) {
+                console.error("Error fetching filtered seats: ", error); // Log the error
+                console.error("Status: ", status);
+                console.error("Response: ", xhr.responseText); // Log the server response
+            }
+        });
+    }
+
+// Ensure the change event is applied to all dropdowns
+    $(document).ready(function () {
+        $('#buildingDropdown, #floor-dropdown, #businessUnitSelect,#wing-dropdown,#vertical-dropdown').on('change', function () {
+            //GetBU();
+            //GetLegends();
+            //filterChairsBybuilding();
+            //GetSeatCountByType();
+            //GetSeatCountByRole();
+            //GetSeatCountByBU();
+
+            executeInSequence();
+           
+        });
+    });
+
+
+  // Function to update the seats table
+    function updateSeatsTable(seats) {
+
+        var leftWingSeats00 = seats.filter(seat => seat.Wing === "Left" && seat.FloorName == "-1");
+        var leftWingSeats0 = seats.filter(seat => seat.Wing === "Left" && seat.FloorName == "0");
+        var leftWingSeats1 = seats.filter(seat => seat.Wing === "Left" && seat.FloorName == "1");
+        var leftWingSeats2 = seats.filter(seat => seat.Wing === "Left" && seat.FloorName == "2");
+        var leftWingSeats3 = seats.filter(seat => seat.Wing === "Left" && seat.FloorName == "3");
+
+        var rightWingSeats00 = seats.filter(seat => seat.Wing === "Right" && seat.FloorName == "-1");
+        var rightWingSeats0 = seats.filter(seat => seat.Wing === "Right" && seat.FloorName == "0");
+        var rightWingSeats1 = seats.filter(seat => seat.Wing === "Right" && seat.FloorName == "1");
+        var rightWingSeats2 = seats.filter(seat => seat.Wing === "Right" && seat.FloorName == "2");
+        var rightWingSeats3 = seats.filter(seat => seat.Wing === "Right" && seat.FloorName == "3");
+
+        // Update Left Wing
+        BindWingData(leftWingSeats00, $('#leftWingTable00 tbody'));
+        BindWingData(leftWingSeats0, $('#leftWingTable0 tbody'));
+        BindWingData(leftWingSeats1, $('#leftWingTable1 tbody'));
+        BindWingData(leftWingSeats2, $('#leftWingTable2 tbody'));
+        BindWingData(leftWingSeats3, $('#leftWingTable3 tbody'));
+
+        //Update Right Wing
+        BindWingData(rightWingSeats00, $('#rightWingTable00 tbody'));
+        BindWingData(rightWingSeats0, $('#rightWingTable0 tbody'));
+        BindWingData(rightWingSeats1, $('#rightWingTable1 tbody'));
+        BindWingData(rightWingSeats2, $('#rightWingTable2 tbody'));
+        BindWingData(rightWingSeats3, $('#rightWingTable3 tbody'));
+
+        var floor = $("#floor-dropdown").val();
+
+        if (leftWingSeats3.length ==0 && rightWingSeats3.length == 0 ) {
+            $("#floor-3").css("display", "none")
+        } else {
+            $("#floor-3").css("display", "")
+        }
+       
+        if (leftWingSeats00.length ==0 && rightWingSeats00.length == 0 ) {
+            $("#floor-00").css("display", "none")
+        } else {
+            $("#floor-00").css("display", "")
+        }
+    }
+
+    function BindWingData(WingSeats, WingTable) {
+        WingTable.empty();
+        for (var i = 0; i < WingSeats.length; i += 9) {
+            var row = '<tr>';
+            for (var j = 0; j < 9; j++) {
+                if (i + j < WingSeats.length) {
+                    var seat = WingSeats[i + j];
+                    row += createSeatCell(seat);
+                } else {
+                    row += '<td></td>';  // Empty cells if no seat data
+                }
+            }
+            row += '</tr>';
+            WingTable.append(row);
+        }
+    }
+
+    function createSeatCell(seat) {
+        let seatTypeText = seat.Type;
+        let seatTypeColor = '';
+
+        // Determine the text and color based on seat properties
+        if (seat.Vacant.trim().toUpperCase() === "VACANT") {
+            if (seat.Type.toLowerCase() == "mr" || seat.Type.toLowerCase()=='br') {
+                seatTypeColor = '#9400d3'; // Purple for meeting rooms
+            } else {
+                seatTypeColor = '#ff0000'; // Red for vacant seats
+            }
+        } else {
+
+            seatTypeColor = getBusinessUnitColor(seat.BusinessUnit);
+
+            //switch (seat.Type) {
+            //    case "Lounge":
+            //        seatTypeColor = '#8b8b00';
+            //        break;
+            //    case "MC":
+            //        seatTypeColor = 'blue';
+            //        break;
+            //    case "LC":
+            //        seatTypeColor = 'blue';
+            //        break;
+            //    case "SC":
+            //        seatTypeColor = 'blue';
+            //        break;
+            //    case "BR":
+            //        seatTypeColor = '#9400d3';
+            //        break;
+            //    case "Cubical":
+            //        if (seat.EmpType.toLowerCase() == "off role") {
+            //            seatTypeColor = '#023334'; // Purple for meeting rooms
+            //        } else {
+            //            seatTypeColor = '#9d4e0b';
+            //        }
+            //        break;
+            //    case "WS":
+            //        if (seat.EmpType.toLowerCase() == "off role") {
+            //            seatTypeColor = '#023334'; // Purple for meeting rooms
+            //        } else {
+            //            seatTypeColor = getBusinessUnitColor(seat.BusinessUnit);
+            //        }
+            //        break;
+            //    default:
+            //        seatTypeColor = '#000000';
+
+            //}
+
+            if (seat.Type.toLowerCase() == "mr" ) {
+                seatTypeText = "MR";
+                seatTypeColor = '#9400d3'; // Purple for meeting rooms
+            }
+
+            if (seat.Type.toLowerCase() == "br") {
+                seatTypeText = "BR";
+                seatTypeColor = '#9400d3'; // Purple for meeting rooms
+            }
+
+
+        }
+
+        return `
+       <td class="seat-cell" data-business-unit="${seat.BusinessUnit}" style="padding: 2px; text-align: center; width: 14%;">
+        <div class="seat">
+            <span style="display: block; color: ${seatTypeColor}; font-weight: bold;">
+                ${seatTypeText} - ${seat.AllocatedNumberWS}
+            </span>
+            <span class="tooltip">
+                ${seat.EmployeeName} (${seat.EmpDomailId})<br />
+                ${seat.BusinessUnit}<br />
+            </span>
+        </div>
+    </td>`;
+    }
+
+    function getBusinessUnitColor(businessUnit) {
+        switch (businessUnit) {
+            case "GOMS Business":
+                return '#4C0026';
+            case "WTG Business":
+                return 'Green';
+            case "Corporate Services":
+                return 'deepskyblue';
+            case "Technology Group":
+                return '#9d4e0b';
+            case "India Business":
+                return '#8b8b00';
+            case "Manufacturing":
+                return '#023334';
+            case "SCM":
+                return '#00ff80';
+            case "India Project":
+                return '#66FFFF';
+            case "OMS SGSL":
+                return '#FFFF00';
+            case "Server":
+                return 'blue';
+            case "Common Desktop":
+                return 'blue';
+            default:
+                return '#b06500';
+        }
+
+
+    }
+
+    function displayFileName() {
+        var input = document.getElementById('custom-multiplefileupload');
+        var output = document.getElementById('selected-file');
+        output.innerText = 'File Name: ' + input.files[0].name;
+    }
+
+    $(document).ready(function () {
+        // Show all floors by default
+        $(".floor-card").show();
+
+        // When dropdown changes
+        $("#floor-dropdown").change(function () {
+            var selectedFloor = $(this).val(); // Get the selected floor (FloorName)
+
+            if (selectedFloor !== "") {
+                // Hide all floors first
+                $(".floor-card").hide();
+
+                // Show the selected floor based on its FloorName
+                $("#floor-" + selectedFloor).show();
+            } else {
+                // If no specific floor is selected, show all floors
+                $(".floor-card").show();
+            }
+        });
+    });
+
+    function PopulateDropDown(dropDownId, list) {
+        var selected = $(dropDownId).val();
+
+        $(dropDownId).empty();
+        $(dropDownId).append("<option value=''>Select</option>")  
+        $.each(list, function (index, row) {           
+            $(dropDownId).append("<option value='" + row.Value + "'>" + row.Text + "</option>")            
+        });
+
+        if ($(dropDownId).find("option[value='" + selected + "']").length > 0) {
+            // Set the dropdown value to the previously selected value
+            $(dropDownId).val(selected);
+        } else {
+            // Set the dropdown value to empty if the previously selected value does not exist
+            $(dropDownId).val('');
+        }
+
+    }
+
+
+</script>
